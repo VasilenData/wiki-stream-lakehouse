@@ -150,5 +150,5 @@ Rough storage cost: at the measured rate (about 2.5 million events a day, a few 
 ## Limits and next steps
 
 * One broker and Spark in local mode: this proves the logic, not cluster-scale throughput. The feed (about 30 events a second) is far below what Kafka and Spark can handle, so the 11-second figure says nothing about their limits.
-* Plain Parquet, not Iceberg or Delta, so no table-level ACID or schema evolution yet. Adding Iceberg is the natural next step.
+* The streaming job writes plain Parquet, so no table-level ACID or schema evolution yet. First Iceberg slice: `src/wikistream/iceberg_sink.py` appends event records to one local Iceberg table (pyiceberg, SQLite catalog, local warehouse) and `tests/test_iceberg_sink.py` reads them back (4 tests, one snapshot per append). Still to do: write the Spark bronze and silver outputs as Iceberg, and run the test in CI (the unit job does not install pyiceberg, so the test skips there).
 * The streaming job is not yet deployed on EMR or Glue.
