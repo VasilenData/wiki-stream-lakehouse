@@ -37,7 +37,7 @@ PYTHONPATH=src python -m wikistream.analytics top_wikis
 - SSE has no durable event cursor, so a count match does not prove lossless delivery. The broker-outage exercise is a single-node, retained-disk process test, not high availability, disk-loss recovery or lossless feed ingestion. Its 28-record fixture has 22 valid, three duplicate and three malformed records; no recovery time is asserted.
 - Interrupted replay can enqueue a partial prefix and does not reproduce original offsets, order or batch boundaries. Re-batching can change watermark results, so identical silver aggregates are not guaranteed.
 - Terraform passes `fmt` and `validate` in CI but is not applied to AWS. The job is not deployed on EMR or Glue; retention, lag alerting, durable cursor recovery and storage or power-failure drills remain deployment work.
-- Plain Parquet has no table-level ACID or schema evolution. S3 cost is a rough estimate based on about 2.5 million events a day and a few GB a month; check current AWS pricing.
+- The streaming job still writes plain Parquet, with no table-level ACID or schema evolution. Iceberg is only a first slice: `wikistream.iceberg_sink` writes the event records to one local Iceberg table (SQLite catalog) and a test reads them back. Spark does not write it yet, and CI's unit job skips that test. S3 cost is a rough estimate based on about 2.5 million events a day and a few GB a month; check current AWS pricing.
 
 More: [full evidence](docs/DETAILS.md) · [streaming job](src/wikistream/job.py) · [committed-file reader](src/wikistream/files.py) · [producer](src/wikistream/producer.py)
 
