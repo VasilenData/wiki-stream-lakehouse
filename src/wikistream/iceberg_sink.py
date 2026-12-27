@@ -24,6 +24,7 @@ ARROW_SCHEMA = pa.schema([
     pa.field("title", pa.string()),
     pa.field("bytes_delta", pa.int64()),
     pa.field("event_ts", pa.int64(), nullable=False),
+    pa.field("rev_id", pa.int64()),
 ])
 
 
