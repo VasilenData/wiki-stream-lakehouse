@@ -8,7 +8,7 @@ from wikistream.synthetic import BASE, make  # noqa: E402
 
 
 def sample():
-    return [make(1, "enwiki", BASE, bot=True, delta=-5), make(2, "dewiki", BASE + 60), make(3, "enwiki", BASE + 61)]
+    return [make(1, "enwiki", BASE, bot=True, delta=-5), make(2, "dewiki", BASE + 60, rev_id=7), make(3, "enwiki", BASE + 61)]
 
 
 def test_round_trip_preserves_every_row(tmp_path):
