@@ -3,15 +3,44 @@ from __future__ import annotations
 
 import json
 
-from .schema import TOPIC, encode
+from .schema import TOPIC, encode, encode_revert
 
 BASE = 1_800_000_000  # a fixed epoch second aligned to a minute boundary (divisible by 60)
 assert BASE % 60 == 0
 
 
-def make(i: int, wiki: str, ts: int, bot: bool = False, delta: int = 100) -> dict:
+def make(i: int, wiki: str, ts: int, bot: bool = False, delta: int = 100, rev_id: int | None = None) -> dict:
     return {"id": i, "wiki": wiki, "type": "edit", "bot": bot, "user": f"u{i % 5}", "title": f"T{i}",
-            "bytes_delta": delta, "event_ts": ts}
+            "bytes_delta": delta, "event_ts": ts, "rev_id": rev_id}
+
+
+def revert(wiki: str, rev_id: int, rev_ts: int, tagged_ts: int) -> dict:
+    return {"wiki": wiki, "rev_id": rev_id, "rev_ts": rev_ts, "tagged_ts": tagged_ts, "title": f"R{rev_id}"}
+
+
+def revert_scenario() -> tuple[list[tuple[bytes, bytes]], list[tuple[bytes, bytes]], dict]:
+    """Edits, revert events and the expected join with a 30-minute window.
+
+    enwiki edits 101-104 and a dewiki edit that reuses revision id 101.
+    Joined: enwiki 101 (60 s), enwiki 102 (sent twice, joined once), dewiki 101 (30 s).
+    Not joined: enwiki 103 (tagged 3 hours later, outside the window), revision 999 (no edit seen),
+    enwiki 104 (tag time before the edit, impossible, so excluded) and one malformed message.
+    """
+    edits = [encode(make(10 + k, "enwiki", BASE + 10 * k, rev_id=101 + k)) for k in range(4)]
+    edits.append(encode(make(20, "dewiki", BASE + 5, rev_id=101)))
+    edits.append(encode(make(21, "dewiki", BASE + 6)))  # a log-style event without a revision
+    reverts = [encode_revert(r) for r in (
+        revert("enwiki", 101, BASE, BASE + 60),
+        revert("enwiki", 102, BASE + 10, BASE + 70),
+        revert("enwiki", 102, BASE + 10, BASE + 70),
+        revert("enwiki", 103, BASE + 20, BASE + 3 * 3600),
+        revert("enwiki", 999, BASE, BASE + 90),
+        revert("enwiki", 104, BASE + 30, BASE + 20),
+        revert("dewiki", 101, BASE + 5, BASE + 35),
+    )]
+    reverts.append((b"bad", b"{not json"))
+    expected = {("enwiki", 101): 60, ("enwiki", 102): 60, ("dewiki", 101): 30}
+    return edits, reverts, expected
 
 
 def scenario() -> tuple[list[tuple[bytes, bytes]], list[tuple[bytes, bytes]], dict]:
