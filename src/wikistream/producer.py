@@ -9,9 +9,15 @@ import time
 
 import requests
 
-from .schema import TOPIC, encode, slim
+from .schema import REVERTS_TOPIC, TOPIC, encode, encode_revert, slim, slim_revert
 
 URL = "https://stream.wikimedia.org/v2/stream/recentchange"
+REVERTS_URL = "https://stream.wikimedia.org/v2/stream/mediawiki.revision-tags-change"
+# name -> (source URL, Kafka topic, normalizer, encoder)
+STREAMS = {
+    "edits": (URL, TOPIC, slim, encode),
+    "reverts": (REVERTS_URL, REVERTS_TOPIC, slim_revert, encode_revert),
+}
 log = logging.getLogger("producer")
 
 
@@ -75,8 +81,12 @@ def stream_events(url: str = URL):
         backoff = min(backoff * 2, 30)
 
 
-def publish(events, producer, seconds: int = 0) -> dict:
-    """Count broker acknowledgements; a queued record is not yet delivered."""
+def publish(events, producer, seconds: int = 0, topic: str = TOPIC, normalize=slim, encoder=encode) -> dict:
+    """Count broker acknowledgements; a queued record is not yet delivered.
+
+    `skipped` counts source events the normalizer rejects. For the reverts stream that is
+    every tag change other than a newly added `mw-reverted`, so it is expected to be large.
+    """
     queued = delivered = skipped = 0
     errors = []
     started = time.monotonic()
@@ -89,12 +99,12 @@ def publish(events, producer, seconds: int = 0) -> dict:
             delivered += 1
 
     for raw in events:
-        rec = slim(raw)
+        rec = normalize(raw)
         if rec is None:
             skipped += 1
         else:
-            key, value = encode(rec)
-            producer.produce(TOPIC, key=key, value=value, on_delivery=acknowledge)
+            key, value = encoder(rec)
+            producer.produce(topic, key=key, value=value, on_delivery=acknowledge)
             queued += 1
         producer.poll(0)
         if errors or (seconds and time.monotonic() - started >= seconds):
@@ -112,6 +122,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--bootstrap", default=os.getenv("KAFKA_BOOTSTRAP", "localhost:9092"))
     ap.add_argument("--seconds", type=int, default=0, help="stop after N seconds (0 = run forever)")
+    ap.add_argument("--stream", choices=STREAMS, default="edits",
+                    help="edits: recent changes; reverts: edits newly tagged mw-reverted")
+    ap.add_argument("--stats", help="write the run counts to this JSON file")
     a = ap.parse_args()
     if a.seconds < 0:
         ap.error("--seconds must be non-negative")
@@ -119,10 +132,16 @@ def main() -> None:
     # acks=all + idempotence: no duplicates from producer retries
     p = Producer({"bootstrap.servers": a.bootstrap, "enable.idempotence": True, "acks": "all",
                   "linger.ms": 50, "compression.type": "lz4"})
-    started = time.monotonic()
-    stats = publish(stream_events(), p, a.seconds)
-    log.info("done acknowledged=%d queued=%d skipped=%d in %.0fs", stats["acknowledged"],
-             stats["queued"], stats["skipped"], time.monotonic() - started)
+    url, topic, normalize, encoder = STREAMS[a.stream]
+    started, started_at = time.monotonic(), time.time()
+    stats = publish(stream_events(url), p, a.seconds, topic, normalize, encoder)
+    stats.update(stream=a.stream, topic=topic, started_at=int(started_at), ended_at=int(time.time()),
+                 seconds=round(time.monotonic() - started, 1))
+    log.info("done %s acknowledged=%d queued=%d skipped=%d in %.0fs", a.stream, stats["acknowledged"],
+             stats["queued"], stats["skipped"], stats["seconds"])
+    if a.stats:
+        with open(a.stats, "w", encoding="utf-8") as f:
+            json.dump(stats, f, indent=2)
 
 
 if __name__ == "__main__":
