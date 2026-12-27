@@ -18,6 +18,7 @@ A local streaming data pipeline for Wikimedia's public recent-change feed. Pytho
 | Malformed Kafka messages | Parsing failures go to a dead-letter folder | The test sends 2 malformed messages and checks both land there |
 | Recovery and committed reads | Sinks resume their checkpoints; DuckDB reads only files listed in Spark commit metadata | Integration coverage includes SIGKILL at an observed in-flight batch and missing offsets; unit tests exclude orphan files |
 | Raw capture and replay | `raw_kafka` retains key/value bytes, timestamps and topic/partition/offset before parsing | Integration counts include duplicate, late and malformed messages; replay tests preserve bytes and check acknowledgements |
+| Facts that arrive on another stream, later | Revert tags from `mediawiki.revision-tags-change` are joined to edits on `(wiki, rev_id)` within 30 minutes, with watermarks on both sides | A known-answer integration test, plus a live run whose streaming output equals a batch join of the raw archive ([evidence](evidence/revert-join-2026-12-27/)) |
 | Proposed AWS cost controls | Lifecycle rules, a per-query Athena scan limit and a budget alert, defined in Terraform | [Configuration](../infra/terraform) passes validation in CI; no AWS deployment has been tested |
 
 ```mermaid
@@ -34,7 +35,20 @@ flowchart TD
   H --> I
 ```
 
-## Measured results
+## Edit-revert join: live run, 27 December 2026
+
+Two producers ran on the live feed at the same time: edits for 60 minutes and `mw-reverted` tags for 90 minutes, so every edit had its full 30-minute join window. Spark ran with `--join-reverts`; at minute 35 its process group was killed with SIGKILL and restarted from the same checkpoints. After the producers finished, a final `--once` pass drained what remained.
+
+* Kafka acknowledged 141,619 edit events and 1,427 revert events. The raw archive holds exactly that many rows per topic, each Kafka offset once.
+* The streaming join wrote 356 rows. `revert_report` parses the raw archive independently of Spark, deduplicates the same way and joins with a dictionary lookup: 356 rows, identical keys and lags, no duplicates.
+* 0.46% of 77,740 edits with a revision id were reverted within 30 minutes; human 0.63%, bot 0.07%; English Wikipedia 2.8%. Median lag of matched reverts 72 seconds, 90th percentile about 15 minutes.
+* Of 1,427 distinct revert tags, 35% undid an edit made in the previous 30 minutes and 57% an edit made in the previous day; the median reverted edit was 8.0 hours old.
+
+Everything needed to recheck these figures is in [`evidence/revert-join-2026-12-27`](evidence/revert-join-2026-12-27/): the producer counts, the run timeline, the per-row CSV files and `evidence.json`. `python -m wikistream.revert_report verify docs/evidence/revert-join-2026-12-27` recomputes the figures from the CSV files with the standard library and fails on any mismatch. The Parquet lake itself (a few MB) is not committed.
+
+The source stream dropped and reconnected during the run (see the producer logs in the evidence folder). Server-sent events have no durable cursor here, so events during a reconnect can be missed by both joins; the recheck proves Spark processed what Kafka acknowledged, not that the feed was captured completely.
+
+## Earlier measured run (2026-10-31)
 
 Historical run, before raw archival and commit-aware reading were added: a 17-core cloud VM with a single Kafka broker, Spark in local mode with 2 threads, on the live feed (2026-10-31). These are self-recorded observations; the original run log, input capture and machine-readable measurement artifact are not retained in this repository, so the counts and timings cannot be independently rechecked from the committed files:
 
