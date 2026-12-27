@@ -151,3 +151,44 @@ def test_inflight_crash_recovery_and_missing_offsets_fail_closed(tmp_path):
     failed = subprocess.run([*cmd, '--once'], capture_output=True, text=True, timeout=600)
     assert failed.returncode != 0
     assert 'failOnDataLoss' in failed.stdout + failed.stderr
+
+
+def test_reverts_join_end_to_end(tmp_path):
+    """Edits and later reverts meet in a watermarked stream-stream join with known answers."""
+    from confluent_kafka import Producer
+    from confluent_kafka.admin import AdminClient, NewTopic
+    from wikistream.schema import REVERTS_TOPIC, TOPIC
+    from wikistream.synthetic import revert_scenario
+
+    admin = AdminClient({'bootstrap.servers': BOOT})
+    existing = admin.list_topics(timeout=10).topics
+    stale = [t for t in (TOPIC, REVERTS_TOPIC) if t in existing]
+    if stale:
+        for future in admin.delete_topics(stale).values():
+            future.result()
+        time.sleep(3)
+    for future in admin.create_topics([NewTopic(t, 1, 1) for t in (TOPIC, REVERTS_TOPIC)]).values():
+        future.result()
+    edits, reverts, expected = revert_scenario()
+    producer = Producer({'bootstrap.servers': BOOT})
+    for topic, batch in ((TOPIC, edits), (REVERTS_TOPIC, reverts)):
+        for key, value in batch:
+            producer.produce(topic, key=key, value=value)
+    assert producer.flush(30) == 0
+
+    lake = tmp_path / 'lake'
+    subprocess.run([sys.executable, '-m', 'wikistream.job', '--once', '--join-reverts', '--bootstrap', BOOT,
+                    '--out', str(lake), '--checkpoint', str(tmp_path / 'ck')], check=True, timeout=600)
+    with duckdb.connect() as con:
+        con.read_parquet(committed_files(lake / 'reverted_edits')).create_view('joined')
+        con.read_parquet(committed_files(lake / 'bronze_reverts')).create_view('reverts')
+        con.read_parquet(committed_files(lake / 'raw_kafka')).create_view('raw_kafka')
+        con.read_parquet(committed_files(lake / 'dead_letters')).create_view('dead')
+        got = {(w, r): s for w, r, s in con.execute(
+            'select wiki, rev_id, seconds_to_revert from joined').fetchall()}
+        assert got == expected
+        assert con.execute('select count(*) from joined').fetchone()[0] == len(expected)  # no duplicates
+        assert con.execute('select count(*) from reverts').fetchone()[0] == 6  # one duplicate dropped
+        assert con.execute("select count(*) from dead where source_topic = 'wiki.reverts'").fetchone()[0] == 1
+        by_topic = dict(con.execute('select topic, count(*) from raw_kafka group by 1').fetchall())
+        assert by_topic == {TOPIC: len(edits), REVERTS_TOPIC: len(reverts)}
