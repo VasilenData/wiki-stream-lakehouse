@@ -1,0 +1,10 @@
+{
+  "queued": 141619,
+  "acknowledged": 141619,
+  "skipped": 2964,
+  "stream": "edits",
+  "topic": "wiki.recentchange",
+  "started_at": 1798408824,
+  "ended_at": 1798412424,
+  "seconds": 3600.0
+}
