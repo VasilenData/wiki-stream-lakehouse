@@ -12,7 +12,7 @@ jobs:
           python-version: "3.11"
       - run: pip install ruff pytest requests duckdb pyarrow "pyiceberg[sql-sqlite]>=0.9"
       - run: ruff check .
-      - run: PYTHONPATH=src pytest -q tests/test_schema.py tests/test_producer.py tests/test_files.py tests/test_iceberg_sink.py tests/test_start_kafka_script.py
+      - run: PYTHONPATH=src pytest -q tests/test_schema.py tests/test_producer.py tests/test_files.py tests/test_iceberg_sink.py tests/test_start_kafka_script.py tests/test_reverts.py
   terraform:
     runs-on: ubuntu-latest
     steps:
