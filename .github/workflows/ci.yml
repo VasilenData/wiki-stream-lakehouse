@@ -12,8 +12,9 @@ jobs:
           python-version: "3.11"
       - run: pip install ruff pytest requests duckdb pyarrow "pyiceberg[sql-sqlite]>=0.9"
       - run: ruff check .
-      - run: PYTHONPATH=src pytest -q tests/test_schema.py tests/test_producer.py tests/test_files.py tests/test_iceberg_sink.py tests/test_start_kafka_script.py tests/test_reverts.py tests/test_backfill.py
+      - run: PYTHONPATH=src pytest -q tests/test_schema.py tests/test_producer.py tests/test_files.py tests/test_iceberg_sink.py tests/test_start_kafka_script.py tests/test_reverts.py tests/test_backfill.py tests/test_history.py
       - run: PYTHONPATH=src python -m wikistream.revert_report verify docs/evidence/revert-join-2026-12-27 && PYTHONPATH=src python -m wikistream.backfill verify docs/evidence/revert-join-2026-12-27
+      - run: PYTHONPATH=src python -m wikistream.history verify docs/live/history.csv
   terraform:
     runs-on: ubuntu-latest
     steps:
