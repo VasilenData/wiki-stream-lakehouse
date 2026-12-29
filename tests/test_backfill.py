@@ -133,3 +133,40 @@ def test_median_and_epoch():
     assert backfill.median([3, 1, 2]) == 2.0
     assert backfill.median([1, 2, 3, 4]) == 2.5
     assert backfill.epoch("1970-01-01T00:01:00Z") == 60
+
+
+class _Resp:
+    def __init__(self, status=200, body=None, retry_after=None):
+        self.status_code, self._body = status, body or {}
+        self.headers = {"Retry-After": retry_after} if retry_after else {}
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise RuntimeError(f"HTTP {self.status_code}")
+
+    def json(self):
+        return self._body
+
+
+def _fake_get(monkeypatch, responses):
+    requests = pytest.importorskip("requests")
+    queue = list(responses)
+    monkeypatch.setattr(requests, "get", lambda *a, **k: queue.pop(0))
+    return queue
+
+
+def test_http_retries_honor_retry_after_and_log_the_reason(monkeypatch, capsys):
+    _fake_get(monkeypatch, [_Resp(429, retry_after="7"), _Resp(503), _Resp(200, {"error": {"code": "maxlag"}}),
+                            _Resp(200, {"query": {"pages": []}})])
+    waits = []
+    body = backfill.http_get_json("https://www.wikidata.org/w/api.php", {"action": "query"}, sleep=waits.append)
+    assert body == {"query": {"pages": []}}
+    assert waits == [7.0, 4.0, 8.0]  # Retry-After, then backoff, then at least 5 s for maxlag
+    err = capsys.readouterr().err
+    assert "after HTTP 429" in err and "after HTTP 503" in err and "after maxlag" in err
+
+
+def test_http_gives_up_with_the_last_reason(monkeypatch):
+    _fake_get(monkeypatch, [_Resp(200, {"error": {"code": "maxlag"}}, retry_after="5")] * 3)
+    with pytest.raises(RuntimeError, match=r"gave up after 3 attempts \(last: maxlag\)"):
+        backfill.http_get_json("https://www.wikidata.org/w/api.php", {}, retries=3, sleep=lambda s: None)
