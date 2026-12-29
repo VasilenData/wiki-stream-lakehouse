@@ -85,3 +85,4 @@ def test_live_run_script_parses_and_waits_on_producer_pids():
     assert 'wait "$PE" "$PR"' in body
     assert "while pgrep" not in body  # the 2026-12-27 wait loop matched its own shell
     assert body.index("stamp sigkill") < body.index("stamp restart") < body.index('"${JOB[@]}" --once')
+    assert "for attempt in 1 2 3" in body  # the API-dependent batch step gets three tries
