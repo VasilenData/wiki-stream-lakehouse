@@ -1,0 +1,1553 @@
+{
+ "edits": [
+  {
+   "name": "edit",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "id": 1981234567,
+    "type": "edit",
+    "namespace": 0,
+    "title": "Porto",
+    "timestamp": 1798524758,
+    "user": "Example",
+    "bot": false,
+    "length": {
+     "old": 15230,
+     "new": 15102
+    },
+    "revision": {
+     "old": 1265432100,
+     "new": 1265432199
+    },
+    "server_name": "en.wikipedia.org",
+    "wiki": "enwiki"
+   },
+   "expected": {
+    "id": 1981234567,
+    "wiki": "enwiki",
+    "type": "edit",
+    "bot": false,
+    "user": "Example",
+    "title": "Porto",
+    "bytes_delta": -128,
+    "event_ts": 1798524758,
+    "rev_id": 1265432199
+   }
+  },
+  {
+   "name": "new page, no old length",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "id": 1981234567,
+    "type": "new",
+    "namespace": 0,
+    "title": "Porto",
+    "timestamp": 1798524758,
+    "user": "Example",
+    "bot": false,
+    "length": {
+     "new": 8231
+    },
+    "revision": {
+     "new": 2590755795
+    },
+    "server_name": "en.wikipedia.org",
+    "wiki": "enwiki"
+   },
+   "expected": {
+    "id": 1981234567,
+    "wiki": "enwiki",
+    "type": "new",
+    "bot": false,
+    "user": "Example",
+    "title": "Porto",
+    "bytes_delta": 8231,
+    "event_ts": 1798524758,
+    "rev_id": 2590755795
+   }
+  },
+  {
+   "name": "bot edit",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "id": 1981234567,
+    "type": "edit",
+    "namespace": 0,
+    "title": "Porto",
+    "timestamp": 1798524758,
+    "user": "Example",
+    "bot": true,
+    "length": {
+     "old": 15230,
+     "new": 15102
+    },
+    "revision": {
+     "old": 1265432100,
+     "new": 1265432199
+    },
+    "server_name": "en.wikipedia.org",
+    "wiki": "enwiki"
+   },
+   "expected": {
+    "id": 1981234567,
+    "wiki": "enwiki",
+    "type": "edit",
+    "bot": true,
+    "user": "Example",
+    "title": "Porto",
+    "bytes_delta": -128,
+    "event_ts": 1798524758,
+    "rev_id": 1265432199
+   }
+  },
+  {
+   "name": "log event without length or revision",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "id": 1981234567,
+    "type": "log",
+    "namespace": 0,
+    "title": "Porto",
+    "timestamp": 1798524758,
+    "user": "Example",
+    "bot": false,
+    "server_name": "en.wikipedia.org",
+    "wiki": "enwiki"
+   },
+   "expected": {
+    "id": 1981234567,
+    "wiki": "enwiki",
+    "type": "log",
+    "bot": false,
+    "user": "Example",
+    "title": "Porto",
+    "bytes_delta": 0,
+    "event_ts": 1798524758,
+    "rev_id": null
+   }
+  },
+  {
+   "name": "categorize event",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "id": 1981234567,
+    "type": "categorize",
+    "namespace": 0,
+    "title": "Porto",
+    "timestamp": 1798524758,
+    "user": "Example",
+    "bot": false,
+    "server_name": "en.wikipedia.org",
+    "wiki": "enwiki"
+   },
+   "expected": {
+    "id": 1981234567,
+    "wiki": "enwiki",
+    "type": "categorize",
+    "bot": false,
+    "user": "Example",
+    "title": "Porto",
+    "bytes_delta": 0,
+    "event_ts": 1798524758,
+    "rev_id": null
+   }
+  },
+  {
+   "name": "missing id",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "type": "edit",
+    "namespace": 0,
+    "title": "Porto",
+    "timestamp": 1798524758,
+    "user": "Example",
+    "bot": false,
+    "length": {
+     "old": 15230,
+     "new": 15102
+    },
+    "revision": {
+     "old": 1265432100,
+     "new": 1265432199
+    },
+    "server_name": "en.wikipedia.org",
+    "wiki": "enwiki"
+   },
+   "expected": null
+  },
+  {
+   "name": "string id",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "id": "abc",
+    "type": "edit",
+    "namespace": 0,
+    "title": "Porto",
+    "timestamp": 1798524758,
+    "user": "Example",
+    "bot": false,
+    "length": {
+     "old": 15230,
+     "new": 15102
+    },
+    "revision": {
+     "old": 1265432100,
+     "new": 1265432199
+    },
+    "server_name": "en.wikipedia.org",
+    "wiki": "enwiki"
+   },
+   "expected": null
+  },
+  {
+   "name": "boolean id",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "id": true,
+    "type": "edit",
+    "namespace": 0,
+    "title": "Porto",
+    "timestamp": 1798524758,
+    "user": "Example",
+    "bot": false,
+    "length": {
+     "old": 15230,
+     "new": 15102
+    },
+    "revision": {
+     "old": 1265432100,
+     "new": 1265432199
+    },
+    "server_name": "en.wikipedia.org",
+    "wiki": "enwiki"
+   },
+   "expected": null
+  },
+  {
+   "name": "float id",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "id": 1.5,
+    "type": "edit",
+    "namespace": 0,
+    "title": "Porto",
+    "timestamp": 1798524758,
+    "user": "Example",
+    "bot": false,
+    "length": {
+     "old": 15230,
+     "new": 15102
+    },
+    "revision": {
+     "old": 1265432100,
+     "new": 1265432199
+    },
+    "server_name": "en.wikipedia.org",
+    "wiki": "enwiki"
+   },
+   "expected": null
+  },
+  {
+   "name": "zero id",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "id": 0,
+    "type": "edit",
+    "namespace": 0,
+    "title": "Porto",
+    "timestamp": 1798524758,
+    "user": "Example",
+    "bot": false,
+    "length": {
+     "old": 15230,
+     "new": 15102
+    },
+    "revision": {
+     "old": 1265432100,
+     "new": 1265432199
+    },
+    "server_name": "en.wikipedia.org",
+    "wiki": "enwiki"
+   },
+   "expected": null
+  },
+  {
+   "name": "negative timestamp",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "id": 1981234567,
+    "type": "edit",
+    "namespace": 0,
+    "title": "Porto",
+    "timestamp": -5,
+    "user": "Example",
+    "bot": false,
+    "length": {
+     "old": 15230,
+     "new": 15102
+    },
+    "revision": {
+     "old": 1265432100,
+     "new": 1265432199
+    },
+    "server_name": "en.wikipedia.org",
+    "wiki": "enwiki"
+   },
+   "expected": null
+  },
+  {
+   "name": "boolean timestamp",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "id": 1981234567,
+    "type": "edit",
+    "namespace": 0,
+    "title": "Porto",
+    "timestamp": false,
+    "user": "Example",
+    "bot": false,
+    "length": {
+     "old": 15230,
+     "new": 15102
+    },
+    "revision": {
+     "old": 1265432100,
+     "new": 1265432199
+    },
+    "server_name": "en.wikipedia.org",
+    "wiki": "enwiki"
+   },
+   "expected": null
+  },
+  {
+   "name": "missing wiki",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "id": 1981234567,
+    "type": "edit",
+    "namespace": 0,
+    "title": "Porto",
+    "timestamp": 1798524758,
+    "user": "Example",
+    "bot": false,
+    "length": {
+     "old": 15230,
+     "new": 15102
+    },
+    "revision": {
+     "old": 1265432100,
+     "new": 1265432199
+    },
+    "server_name": "en.wikipedia.org"
+   },
+   "expected": null
+  },
+  {
+   "name": "null wiki",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "id": 1981234567,
+    "type": "edit",
+    "namespace": 0,
+    "title": "Porto",
+    "timestamp": 1798524758,
+    "user": "Example",
+    "bot": false,
+    "length": {
+     "old": 15230,
+     "new": 15102
+    },
+    "revision": {
+     "old": 1265432100,
+     "new": 1265432199
+    },
+    "server_name": "en.wikipedia.org",
+    "wiki": null
+   },
+   "expected": null
+  },
+  {
+   "name": "empty wiki",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "id": 1981234567,
+    "type": "edit",
+    "namespace": 0,
+    "title": "Porto",
+    "timestamp": 1798524758,
+    "user": "Example",
+    "bot": false,
+    "length": {
+     "old": 15230,
+     "new": 15102
+    },
+    "revision": {
+     "old": 1265432100,
+     "new": 1265432199
+    },
+    "server_name": "en.wikipedia.org",
+    "wiki": ""
+   },
+   "expected": null
+  },
+  {
+   "name": "blank type",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "id": 1981234567,
+    "type": " ",
+    "namespace": 0,
+    "title": "Porto",
+    "timestamp": 1798524758,
+    "user": "Example",
+    "bot": false,
+    "length": {
+     "old": 15230,
+     "new": 15102
+    },
+    "revision": {
+     "old": 1265432100,
+     "new": 1265432199
+    },
+    "server_name": "en.wikipedia.org",
+    "wiki": "enwiki"
+   },
+   "expected": null
+  },
+  {
+   "name": "length is a list",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "id": 1981234567,
+    "type": "edit",
+    "namespace": 0,
+    "title": "Porto",
+    "timestamp": 1798524758,
+    "user": "Example",
+    "bot": false,
+    "length": [
+     1
+    ],
+    "revision": {
+     "old": 1265432100,
+     "new": 1265432199
+    },
+    "server_name": "en.wikipedia.org",
+    "wiki": "enwiki"
+   },
+   "expected": null
+  },
+  {
+   "name": "length is null",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "id": 1981234567,
+    "type": "edit",
+    "namespace": 0,
+    "title": "Porto",
+    "timestamp": 1798524758,
+    "user": "Example",
+    "bot": false,
+    "length": null,
+    "revision": {
+     "old": 1265432100,
+     "new": 1265432199
+    },
+    "server_name": "en.wikipedia.org",
+    "wiki": "enwiki"
+   },
+   "expected": {
+    "id": 1981234567,
+    "wiki": "enwiki",
+    "type": "edit",
+    "bot": false,
+    "user": "Example",
+    "title": "Porto",
+    "bytes_delta": 0,
+    "event_ts": 1798524758,
+    "rev_id": 1265432199
+   }
+  },
+  {
+   "name": "length values null",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "id": 1981234567,
+    "type": "edit",
+    "namespace": 0,
+    "title": "Porto",
+    "timestamp": 1798524758,
+    "user": "Example",
+    "bot": false,
+    "length": {
+     "old": null,
+     "new": null
+    },
+    "revision": {
+     "old": 1265432100,
+     "new": 1265432199
+    },
+    "server_name": "en.wikipedia.org",
+    "wiki": "enwiki"
+   },
+   "expected": {
+    "id": 1981234567,
+    "wiki": "enwiki",
+    "type": "edit",
+    "bot": false,
+    "user": "Example",
+    "title": "Porto",
+    "bytes_delta": 0,
+    "event_ts": 1798524758,
+    "rev_id": 1265432199
+   }
+  },
+  {
+   "name": "length as numeric strings",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "id": 1981234567,
+    "type": "edit",
+    "namespace": 0,
+    "title": "Porto",
+    "timestamp": 1798524758,
+    "user": "Example",
+    "bot": false,
+    "length": {
+     "old": "10",
+     "new": "25"
+    },
+    "revision": {
+     "old": 1265432100,
+     "new": 1265432199
+    },
+    "server_name": "en.wikipedia.org",
+    "wiki": "enwiki"
+   },
+   "expected": {
+    "id": 1981234567,
+    "wiki": "enwiki",
+    "type": "edit",
+    "bot": false,
+    "user": "Example",
+    "title": "Porto",
+    "bytes_delta": 15,
+    "event_ts": 1798524758,
+    "rev_id": 1265432199
+   }
+  },
+  {
+   "name": "length as text",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "id": 1981234567,
+    "type": "edit",
+    "namespace": 0,
+    "title": "Porto",
+    "timestamp": 1798524758,
+    "user": "Example",
+    "bot": false,
+    "length": {
+     "new": "abc"
+    },
+    "revision": {
+     "old": 1265432100,
+     "new": 1265432199
+    },
+    "server_name": "en.wikipedia.org",
+    "wiki": "enwiki"
+   },
+   "expected": null
+  },
+  {
+   "name": "revision id is a string",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "id": 1981234567,
+    "type": "edit",
+    "namespace": 0,
+    "title": "Porto",
+    "timestamp": 1798524758,
+    "user": "Example",
+    "bot": false,
+    "length": {
+     "old": 15230,
+     "new": 15102
+    },
+    "revision": {
+     "new": "1"
+    },
+    "server_name": "en.wikipedia.org",
+    "wiki": "enwiki"
+   },
+   "expected": {
+    "id": 1981234567,
+    "wiki": "enwiki",
+    "type": "edit",
+    "bot": false,
+    "user": "Example",
+    "title": "Porto",
+    "bytes_delta": -128,
+    "event_ts": 1798524758,
+    "rev_id": null
+   }
+  },
+  {
+   "name": "revision is a list",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "id": 1981234567,
+    "type": "edit",
+    "namespace": 0,
+    "title": "Porto",
+    "timestamp": 1798524758,
+    "user": "Example",
+    "bot": false,
+    "length": {
+     "old": 15230,
+     "new": 15102
+    },
+    "revision": [
+     1
+    ],
+    "server_name": "en.wikipedia.org",
+    "wiki": "enwiki"
+   },
+   "expected": {
+    "id": 1981234567,
+    "wiki": "enwiki",
+    "type": "edit",
+    "bot": false,
+    "user": "Example",
+    "title": "Porto",
+    "bytes_delta": -128,
+    "event_ts": 1798524758,
+    "rev_id": null
+   }
+  },
+  {
+   "name": "title of 1,000 characters",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "id": 1981234567,
+    "type": "edit",
+    "namespace": 0,
+    "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "timestamp": 1798524758,
+    "user": "Example",
+    "bot": false,
+    "length": {
+     "old": 15230,
+     "new": 15102
+    },
+    "revision": {
+     "old": 1265432100,
+     "new": 1265432199
+    },
+    "server_name": "en.wikipedia.org",
+    "wiki": "enwiki"
+   },
+   "expected": {
+    "id": 1981234567,
+    "wiki": "enwiki",
+    "type": "edit",
+    "bot": false,
+    "user": "Example",
+    "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "bytes_delta": -128,
+    "event_ts": 1798524758,
+    "rev_id": 1265432199
+   }
+  },
+  {
+   "name": "title with emoji past 300",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "id": 1981234567,
+    "type": "edit",
+    "namespace": 0,
+    "title": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+    "timestamp": 1798524758,
+    "user": "Example",
+    "bot": false,
+    "length": {
+     "old": 15230,
+     "new": 15102
+    },
+    "revision": {
+     "old": 1265432100,
+     "new": 1265432199
+    },
+    "server_name": "en.wikipedia.org",
+    "wiki": "enwiki"
+   },
+   "expected": {
+    "id": 1981234567,
+    "wiki": "enwiki",
+    "type": "edit",
+    "bot": false,
+    "user": "Example",
+    "title": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+    "bytes_delta": -128,
+    "event_ts": 1798524758,
+    "rev_id": 1265432199
+   }
+  },
+  {
+   "name": "user missing",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "id": 1981234567,
+    "type": "edit",
+    "namespace": 0,
+    "title": "Porto",
+    "timestamp": 1798524758,
+    "bot": false,
+    "length": {
+     "old": 15230,
+     "new": 15102
+    },
+    "revision": {
+     "old": 1265432100,
+     "new": 1265432199
+    },
+    "server_name": "en.wikipedia.org",
+    "wiki": "enwiki"
+   },
+   "expected": {
+    "id": 1981234567,
+    "wiki": "enwiki",
+    "type": "edit",
+    "bot": false,
+    "user": "",
+    "title": "Porto",
+    "bytes_delta": -128,
+    "event_ts": 1798524758,
+    "rev_id": 1265432199
+   }
+  },
+  {
+   "name": "user null",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "id": 1981234567,
+    "type": "edit",
+    "namespace": 0,
+    "title": "Porto",
+    "timestamp": 1798524758,
+    "user": null,
+    "bot": false,
+    "length": {
+     "old": 15230,
+     "new": 15102
+    },
+    "revision": {
+     "old": 1265432100,
+     "new": 1265432199
+    },
+    "server_name": "en.wikipedia.org",
+    "wiki": "enwiki"
+   },
+   "expected": {
+    "id": 1981234567,
+    "wiki": "enwiki",
+    "type": "edit",
+    "bot": false,
+    "user": "None",
+    "title": "Porto",
+    "bytes_delta": -128,
+    "event_ts": 1798524758,
+    "rev_id": 1265432199
+   }
+  },
+  {
+   "name": "bot missing",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "id": 1981234567,
+    "type": "edit",
+    "namespace": 0,
+    "title": "Porto",
+    "timestamp": 1798524758,
+    "user": "Example",
+    "length": {
+     "old": 15230,
+     "new": 15102
+    },
+    "revision": {
+     "old": 1265432100,
+     "new": 1265432199
+    },
+    "server_name": "en.wikipedia.org",
+    "wiki": "enwiki"
+   },
+   "expected": {
+    "id": 1981234567,
+    "wiki": "enwiki",
+    "type": "edit",
+    "bot": false,
+    "user": "Example",
+    "title": "Porto",
+    "bytes_delta": -128,
+    "event_ts": 1798524758,
+    "rev_id": 1265432199
+   }
+  },
+  {
+   "name": "not an object",
+   "raw": [
+    1,
+    2
+   ],
+   "expected": null
+  },
+  {
+   "name": "a string",
+   "raw": "event",
+   "expected": null
+  },
+  {
+   "name": "null",
+   "raw": null,
+   "expected": null
+  },
+  {
+   "name": "unicode title",
+   "raw": {
+    "$schema": "/mediawiki/recentchange/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.recentchange",
+     "dt": "2026-12-29T06:12:38.892Z"
+    },
+    "id": 1981234567,
+    "type": "edit",
+    "namespace": 0,
+    "title": "Pôrto – São João",
+    "timestamp": 1798524758,
+    "user": "Example",
+    "bot": false,
+    "length": {
+     "old": 15230,
+     "new": 15102
+    },
+    "revision": {
+     "old": 1265432100,
+     "new": 1265432199
+    },
+    "server_name": "en.wikipedia.org",
+    "wiki": "enwiki"
+   },
+   "expected": {
+    "id": 1981234567,
+    "wiki": "enwiki",
+    "type": "edit",
+    "bot": false,
+    "user": "Example",
+    "title": "Pôrto – São João",
+    "bytes_delta": -128,
+    "event_ts": 1798524758,
+    "rev_id": 1265432199
+   }
+  }
+ ],
+ "reverts": [
+  {
+   "name": "newly reverted",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags-change/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision-tags-change",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "database": "enwiki",
+    "page_title": "Porto",
+    "rev_id": 1265432199,
+    "rev_timestamp": "2026-12-29T06:12:38Z",
+    "tags": [
+     "mobile edit",
+     "mw-reverted"
+    ],
+    "prior_state": {
+     "tags": [
+      "mobile edit"
+     ]
+    }
+   },
+   "expected": {
+    "wiki": "enwiki",
+    "rev_id": 1265432199,
+    "rev_ts": 1798524758,
+    "tagged_ts": 1798524820,
+    "title": "Porto"
+   }
+  },
+  {
+   "name": "already reverted before",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags-change/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision-tags-change",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "database": "enwiki",
+    "page_title": "Porto",
+    "rev_id": 1265432199,
+    "rev_timestamp": "2026-12-29T06:12:38Z",
+    "tags": [
+     "mobile edit",
+     "mw-reverted"
+    ],
+    "prior_state": {
+     "tags": [
+      "mw-reverted"
+     ]
+    }
+   },
+   "expected": null
+  },
+  {
+   "name": "other tag only",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags-change/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision-tags-change",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "database": "enwiki",
+    "page_title": "Porto",
+    "rev_id": 1265432199,
+    "rev_timestamp": "2026-12-29T06:12:38Z",
+    "tags": [
+     "mobile edit"
+    ],
+    "prior_state": {
+     "tags": [
+      "mobile edit"
+     ]
+    }
+   },
+   "expected": null
+  },
+  {
+   "name": "prior_state missing",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags-change/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision-tags-change",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "database": "enwiki",
+    "page_title": "Porto",
+    "rev_id": 1265432199,
+    "rev_timestamp": "2026-12-29T06:12:38Z",
+    "tags": [
+     "mobile edit",
+     "mw-reverted"
+    ]
+   },
+   "expected": {
+    "wiki": "enwiki",
+    "rev_id": 1265432199,
+    "rev_ts": 1798524758,
+    "tagged_ts": 1798524820,
+    "title": "Porto"
+   }
+  },
+  {
+   "name": "prior_state null",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags-change/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision-tags-change",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "database": "enwiki",
+    "page_title": "Porto",
+    "rev_id": 1265432199,
+    "rev_timestamp": "2026-12-29T06:12:38Z",
+    "tags": [
+     "mobile edit",
+     "mw-reverted"
+    ],
+    "prior_state": null
+   },
+   "expected": {
+    "wiki": "enwiki",
+    "rev_id": 1265432199,
+    "rev_ts": 1798524758,
+    "tagged_ts": 1798524820,
+    "title": "Porto"
+   }
+  },
+  {
+   "name": "prior_state empty list",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags-change/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision-tags-change",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "database": "enwiki",
+    "page_title": "Porto",
+    "rev_id": 1265432199,
+    "rev_timestamp": "2026-12-29T06:12:38Z",
+    "tags": [
+     "mobile edit",
+     "mw-reverted"
+    ],
+    "prior_state": []
+   },
+   "expected": {
+    "wiki": "enwiki",
+    "rev_id": 1265432199,
+    "rev_ts": 1798524758,
+    "tagged_ts": 1798524820,
+    "title": "Porto"
+   }
+  },
+  {
+   "name": "prior tags null",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags-change/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision-tags-change",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "database": "enwiki",
+    "page_title": "Porto",
+    "rev_id": 1265432199,
+    "rev_timestamp": "2026-12-29T06:12:38Z",
+    "tags": [
+     "mobile edit",
+     "mw-reverted"
+    ],
+    "prior_state": {
+     "tags": null
+    }
+   },
+   "expected": {
+    "wiki": "enwiki",
+    "rev_id": 1265432199,
+    "rev_ts": 1798524758,
+    "tagged_ts": 1798524820,
+    "title": "Porto"
+   }
+  },
+  {
+   "name": "tags not a list",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags-change/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision-tags-change",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "database": "enwiki",
+    "page_title": "Porto",
+    "rev_id": 1265432199,
+    "rev_timestamp": "2026-12-29T06:12:38Z",
+    "tags": "mw-reverted",
+    "prior_state": {
+     "tags": [
+      "mobile edit"
+     ]
+    }
+   },
+   "expected": null
+  },
+  {
+   "name": "millisecond rev_timestamp",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags-change/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision-tags-change",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "database": "enwiki",
+    "page_title": "Porto",
+    "rev_id": 1265432199,
+    "rev_timestamp": "2026-12-29T06:12:38.123Z",
+    "tags": [
+     "mobile edit",
+     "mw-reverted"
+    ],
+    "prior_state": {
+     "tags": [
+      "mobile edit"
+     ]
+    }
+   },
+   "expected": {
+    "wiki": "enwiki",
+    "rev_id": 1265432199,
+    "rev_ts": 1798524758,
+    "tagged_ts": 1798524820,
+    "title": "Porto"
+   }
+  },
+  {
+   "name": "microsecond tag time",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags-change/1.0.0",
+    "meta": {
+     "dt": "2026-12-29T06:13:40.123456Z"
+    },
+    "database": "enwiki",
+    "page_title": "Porto",
+    "rev_id": 1265432199,
+    "rev_timestamp": "2026-12-29T06:12:38Z",
+    "tags": [
+     "mobile edit",
+     "mw-reverted"
+    ],
+    "prior_state": {
+     "tags": [
+      "mobile edit"
+     ]
+    }
+   },
+   "expected": {
+    "wiki": "enwiki",
+    "rev_id": 1265432199,
+    "rev_ts": 1798524758,
+    "tagged_ts": 1798524820,
+    "title": "Porto"
+   }
+  },
+  {
+   "name": "tag before the edit",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags-change/1.0.0",
+    "meta": {
+     "dt": "2026-12-29T06:10:00Z"
+    },
+    "database": "enwiki",
+    "page_title": "Porto",
+    "rev_id": 1265432199,
+    "rev_timestamp": "2026-12-29T06:12:38Z",
+    "tags": [
+     "mobile edit",
+     "mw-reverted"
+    ],
+    "prior_state": {
+     "tags": [
+      "mobile edit"
+     ]
+    }
+   },
+   "expected": null
+  },
+  {
+   "name": "no Z suffix",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags-change/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision-tags-change",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "database": "enwiki",
+    "page_title": "Porto",
+    "rev_id": 1265432199,
+    "rev_timestamp": "2026-12-29T06:12:38+00:00",
+    "tags": [
+     "mobile edit",
+     "mw-reverted"
+    ],
+    "prior_state": {
+     "tags": [
+      "mobile edit"
+     ]
+    }
+   },
+   "expected": null
+  },
+  {
+   "name": "not a timestamp",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags-change/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision-tags-change",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "database": "enwiki",
+    "page_title": "Porto",
+    "rev_id": 1265432199,
+    "rev_timestamp": "yesterday",
+    "tags": [
+     "mobile edit",
+     "mw-reverted"
+    ],
+    "prior_state": {
+     "tags": [
+      "mobile edit"
+     ]
+    }
+   },
+   "expected": null
+  },
+  {
+   "name": "meta missing",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags-change/1.0.0",
+    "database": "enwiki",
+    "page_title": "Porto",
+    "rev_id": 1265432199,
+    "rev_timestamp": "2026-12-29T06:12:38Z",
+    "tags": [
+     "mobile edit",
+     "mw-reverted"
+    ],
+    "prior_state": {
+     "tags": [
+      "mobile edit"
+     ]
+    }
+   },
+   "expected": null
+  },
+  {
+   "name": "meta is a string",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags-change/1.0.0",
+    "meta": "x",
+    "database": "enwiki",
+    "page_title": "Porto",
+    "rev_id": 1265432199,
+    "rev_timestamp": "2026-12-29T06:12:38Z",
+    "tags": [
+     "mobile edit",
+     "mw-reverted"
+    ],
+    "prior_state": {
+     "tags": [
+      "mobile edit"
+     ]
+    }
+   },
+   "expected": null
+  },
+  {
+   "name": "database empty",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags-change/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision-tags-change",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "database": "",
+    "page_title": "Porto",
+    "rev_id": 1265432199,
+    "rev_timestamp": "2026-12-29T06:12:38Z",
+    "tags": [
+     "mobile edit",
+     "mw-reverted"
+    ],
+    "prior_state": {
+     "tags": [
+      "mobile edit"
+     ]
+    }
+   },
+   "expected": null
+  },
+  {
+   "name": "database missing",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags-change/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision-tags-change",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "page_title": "Porto",
+    "rev_id": 1265432199,
+    "rev_timestamp": "2026-12-29T06:12:38Z",
+    "tags": [
+     "mobile edit",
+     "mw-reverted"
+    ],
+    "prior_state": {
+     "tags": [
+      "mobile edit"
+     ]
+    }
+   },
+   "expected": null
+  },
+  {
+   "name": "rev_id string",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags-change/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision-tags-change",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "database": "enwiki",
+    "page_title": "Porto",
+    "rev_id": "1265432199",
+    "rev_timestamp": "2026-12-29T06:12:38Z",
+    "tags": [
+     "mobile edit",
+     "mw-reverted"
+    ],
+    "prior_state": {
+     "tags": [
+      "mobile edit"
+     ]
+    }
+   },
+   "expected": null
+  },
+  {
+   "name": "rev_id zero",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags-change/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision-tags-change",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "database": "enwiki",
+    "page_title": "Porto",
+    "rev_id": 0,
+    "rev_timestamp": "2026-12-29T06:12:38Z",
+    "tags": [
+     "mobile edit",
+     "mw-reverted"
+    ],
+    "prior_state": {
+     "tags": [
+      "mobile edit"
+     ]
+    }
+   },
+   "expected": null
+  },
+  {
+   "name": "page title missing",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags-change/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision-tags-change",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "database": "enwiki",
+    "rev_id": 1265432199,
+    "rev_timestamp": "2026-12-29T06:12:38Z",
+    "tags": [
+     "mobile edit",
+     "mw-reverted"
+    ],
+    "prior_state": {
+     "tags": [
+      "mobile edit"
+     ]
+    }
+   },
+   "expected": {
+    "wiki": "enwiki",
+    "rev_id": 1265432199,
+    "rev_ts": 1798524758,
+    "tagged_ts": 1798524820,
+    "title": ""
+   }
+  },
+  {
+   "name": "long page title",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags-change/1.0.0",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision-tags-change",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "database": "enwiki",
+    "page_title": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+    "rev_id": 1265432199,
+    "rev_timestamp": "2026-12-29T06:12:38Z",
+    "tags": [
+     "mobile edit",
+     "mw-reverted"
+    ],
+    "prior_state": {
+     "tags": [
+      "mobile edit"
+     ]
+    }
+   },
+   "expected": {
+    "wiki": "enwiki",
+    "rev_id": 1265432199,
+    "rev_ts": 1798524758,
+    "tagged_ts": 1798524820,
+    "title": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+   }
+  },
+  {
+   "name": "not an object",
+   "raw": [
+    "mw-reverted"
+   ],
+   "expected": null
+  },
+  {
+   "name": "null",
+   "raw": null,
+   "expected": null
+  }
+ ]
+}
