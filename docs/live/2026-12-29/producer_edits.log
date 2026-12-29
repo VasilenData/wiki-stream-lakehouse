@@ -1,0 +1,6 @@
+%4|1798504705.653|GETPID|rdkafka#producer-1| [thrd:main]: Failed to acquire idempotence PID from broker 127.0.0.1:9092/1: Broker: Coordinator load in progress: retrying
+2026-12-29 00:53:25,979 stream dropped (Response ended prematurely)
+2026-12-29 00:53:25,979 stream closed; retrying in 1s
+2026-12-29 00:54:48,813 stream dropped (Response ended prematurely)
+2026-12-29 00:54:48,813 stream closed; retrying in 1s
+2026-12-29 01:08:25,269 done edits acknowledged=70077 queued=70077 skipped=693 in 1800s

@@ -1,0 +1,116 @@
+{
+  "what": "Live Wikimedia edits joined to later mw-reverted tags by a Spark stream-stream join",
+  "producers": {
+    "edits": {
+      "queued": 70077,
+      "acknowledged": 70077,
+      "skipped": 693,
+      "stream": "edits",
+      "topic": "wiki.recentchange",
+      "started_at": 1798504705,
+      "ended_at": 1798506505,
+      "seconds": 1800.0
+    },
+    "reverts": {
+      "queued": 895,
+      "acknowledged": 895,
+      "skipped": 65351,
+      "stream": "reverts",
+      "topic": "wiki.reverts",
+      "started_at": 1798504705,
+      "ended_at": 1798508305,
+      "seconds": 3600.0
+    }
+  },
+  "timeline_utc": {
+    "start": "2026-12-29T00:37:25Z",
+    "producers": "2026-12-29T00:38:25Z",
+    "sigkill": "2026-12-29T00:58:25Z",
+    "restart": "2026-12-29T00:59:10Z",
+    "producers_done": "2026-12-29T01:38:25Z",
+    "drain": "2026-12-29T01:40:45Z",
+    "done": "2026-12-29T01:40:51Z"
+  },
+  "window_fully_observed": true,
+  "kafka_reconciliation": {
+    "wiki.recentchange": {
+      "producer_acknowledged": 70077,
+      "archived_rows": 70077,
+      "archived_distinct_offsets": 70077
+    },
+    "wiki.reverts": {
+      "producer_acknowledged": 895,
+      "archived_rows": 895,
+      "archived_distinct_offsets": 895
+    }
+  },
+  "archive_exact": true,
+  "stages": {
+    "bronze_edits": 70077,
+    "raw_edits_after_dedup": 70077,
+    "bronze_reverts": 895,
+    "raw_reverts_after_dedup": 895,
+    "dead_letters": 0,
+    "joined_duplicate_rows": 0
+  },
+  "figures": {
+    "window_seconds": 1800,
+    "streaming_rows": 144,
+    "batch_rows": 144,
+    "streaming_equals_batch": true,
+    "only_in_streaming": [],
+    "only_in_batch": [],
+    "revert_events": 895,
+    "revert_events_with_edit_seen": 145,
+    "revert_events_with_edit_seen_beyond_window": 1,
+    "lag_seconds_all_reverts": {
+      "p50": 55990,
+      "p90": 4464970,
+      "p99": 310116717
+    },
+    "share_of_all_reverts_within": {
+      "120": 0.1687,
+      "600": 0.2358,
+      "1800": 0.2883,
+      "3600": 0.3229,
+      "86400": 0.5341
+    },
+    "lag_seconds_joined": {
+      "p50": 87,
+      "p90": 1116
+    },
+    "edits_with_revision": 42655,
+    "reverted_within_window": 144,
+    "reverted_share": 0.00338,
+    "bot": {
+      "edits": 15182,
+      "reverted": 6,
+      "share": 0.0004
+    },
+    "human": {
+      "edits": 27473,
+      "reverted": 138,
+      "share": 0.00502
+    },
+    "by_wiki": [
+      {
+        "wiki": "wikidatawiki",
+        "edits": 19537,
+        "reverted": 10,
+        "share": 0.00051
+      },
+      {
+        "wiki": "commonswiki",
+        "edits": 9147,
+        "reverted": 6,
+        "share": 0.00066
+      },
+      {
+        "wiki": "enwiki",
+        "edits": 4237,
+        "reverted": 98,
+        "share": 0.02313
+      }
+    ]
+  }
+}

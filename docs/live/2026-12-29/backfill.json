@@ -1,0 +1,56 @@
+{
+  "fetched_at": "2026-12-29T01:40:52Z",
+  "seconds": 28.5,
+  "user_agent": "wiki-stream-lakehouse/0.3 (https://github.com/VasilenData/wiki-stream-lakehouse)",
+  "api_calls": {
+    "sitematrix": 1,
+    "revisions": 47,
+    "users": 34
+  },
+  "wikis": 37,
+  "unknown_wikis": [],
+  "bot_definition": "editor currently in the MediaWiki `bot` user group (at fetch time, not at edit time)",
+  "revert_tags": 895,
+  "matched_by": {
+    "stream": 144,
+    "archive": 1,
+    "api": 750,
+    "unresolved": 0
+  },
+  "matched_total": 895,
+  "matched_pct": 100.0,
+  "stream_pct": 16.1,
+  "api_timestamp_agrees": 895,
+  "api_revisions": 895,
+  "editor_types": {
+    "registered": 478,
+    "temporary": 275,
+    "anonymous": 0,
+    "bot": 142,
+    "hidden": 0
+  },
+  "editor_types_pct": {
+    "registered": 53.4,
+    "temporary": 30.7,
+    "anonymous": 0.0,
+    "bot": 15.9,
+    "hidden": 0.0
+  },
+  "median_hours_to_revert": {
+    "bot": 78.61,
+    "registered": 15.34,
+    "temporary": 7.38
+  },
+  "within_window_pct": {
+    "bot": 7.7,
+    "registered": 28.9,
+    "temporary": 39.6
+  },
+  "bulk_revert_editors": 11,
+  "bulk_revert_tags": 284,
+  "bulk_revert_pct": 31.7,
+  "largest_bulk_revert": {
+    "wiki": "zhwiki",
+    "tags": 68
+  }
+}

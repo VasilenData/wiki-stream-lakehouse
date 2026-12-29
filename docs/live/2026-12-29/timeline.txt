@@ -1,0 +1,7 @@
+start 2026-12-29T00:37:25Z
+producers 2026-12-29T00:38:25Z
+sigkill 2026-12-29T00:58:25Z pgid=4962
+restart 2026-12-29T00:59:10Z
+producers_done 2026-12-29T01:38:25Z
+drain 2026-12-29T01:40:45Z
+done 2026-12-29T01:40:51Z rc=0
