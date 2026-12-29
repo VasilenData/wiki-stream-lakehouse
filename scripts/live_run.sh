@@ -71,7 +71,14 @@ python -m wikistream.revert_report build --lake "$WORK/lake" --edits-stats "$WOR
 cp "$T" "$WORK/edits_stats.json" "$WORK/reverts_stats.json" "$OUT/"
 tail -n 40 "$WORK/producer_edits.log" > "$OUT/producer_edits.log"
 tail -n 40 "$WORK/producer_reverts.log" > "$OUT/producer_reverts.log"
-python -m wikistream.backfill build "$OUT"
+# The batch step calls Wikimedia's public API, which can refuse for minutes at a time (rate limits,
+# replica lag). It retries each request itself; here the whole step gets 3 tries, 2 minutes apart.
+for attempt in 1 2 3; do
+  if python -m wikistream.backfill build "$OUT"; then break; fi
+  if [ "$attempt" -eq 3 ]; then echo "batch backfill failed 3 times" >&2; exit 1; fi
+  echo "batch backfill failed (try $attempt of 3), retrying in 120 s" >&2
+  sleep 120
+done
 python -m wikistream.revert_report verify "$OUT"
 python -m wikistream.backfill verify "$OUT"
 echo "live run complete: $OUT"
