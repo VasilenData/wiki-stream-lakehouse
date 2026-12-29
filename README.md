@@ -1,11 +1,12 @@
 # Wikipedia streaming lakehouse
 
 [![ci](https://github.com/VasilenData/wiki-stream-lakehouse/actions/workflows/ci.yml/badge.svg)](https://github.com/VasilenData/wiki-stream-lakehouse/actions/workflows/ci.yml)
+[![live daily](https://github.com/VasilenData/wiki-stream-lakehouse/actions/workflows/live-daily.yml/badge.svg)](https://github.com/VasilenData/wiki-stream-lakehouse/actions/workflows/live-daily.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 **Which Wikipedia edits get undone, and how fast? Kafka and Spark join two live Wikimedia streams, edits and the revert tags that arrive later. A batch recheck of the raw Kafka archive proves the streaming answer row for row, and a batch job matches the late reverts the stream cannot: 1,425 of 1,427 (99.9%).**
 
-[Results page](https://vasilendata.github.io/projects/wiki-reverts/) · [Evidence folder](docs/evidence/revert-join-2026-12-27/) · [Join code](src/wikistream/job.py) · [Batch job](src/wikistream/backfill.py) · [Full evidence](docs/DETAILS.md)
+[Results page](https://vasilendata.github.io/projects/wiki-reverts/) · [Daily run history](docs/live/history.csv) · [Evidence folder](docs/evidence/revert-join-2026-12-27/) · [Join code](src/wikistream/job.py) · [Batch job](src/wikistream/backfill.py) · [Full evidence](docs/DETAILS.md)
 
 ## Result: live run, 27 December 2026
 
@@ -39,6 +40,19 @@ One local run on the public feed: edits for 60 minutes and revert tags for 90 mi
 
 The job batches 50 revisions per request with a descriptive User-Agent and `maxlag` (110 API calls, 40 seconds). Editor names never reach the committed CSV: each is replaced by a hash with a per-run salt that is discarded, so bulk reverts can be counted without naming anyone. `python -m wikistream.backfill verify docs/evidence/revert-join-2026-12-27` recomputes these figures from [`backfill.csv`](docs/evidence/revert-join-2026-12-27/backfill.csv) with the standard library.
 
+## Daily live run on GitHub Actions (since 29 December 2026)
+
+The whole exercise now repeats every day at 05:17 UTC on a fresh GitHub runner ([live-daily.yml](.github/workflows/live-daily.yml), [live_run.sh](scripts/live_run.sh)): 30 minutes of edits and 60 minutes of revert tags through Kafka and Spark, a SIGKILL at minute 20 and a restart from the checkpoints, a drain, then the batch job. A day is committed only if both verifiers pass: its evidence folder goes to `docs/live/YYYY-MM-DD/` and one row to [history.csv](docs/live/history.csv). The last 14 folders stay in the tree; every row stays in the history.
+
+First run on Actions, 29 December 2026 ([run](https://github.com/VasilenData/wiki-stream-lakehouse/actions/runs/52418034965), [evidence](docs/live/2026-12-29/)):
+
+- Kafka acknowledged **70,077 edit events and 895 revert tags**, and the raw archive holds exactly those after the SIGKILL and restart.
+- The streaming join matched **144 reverted edits**, the same rows as the batch recheck, with 0 duplicates.
+- Within 30 minutes, 0.50% of human edits and 0.04% of bot edits were reverted.
+- The batch job matched **100.0%** of all revert tags (stream 144, archive 1, API 750, unresolved 0).
+
+`python -m wikistream.history verify docs/live/history.csv` recomputes every row from its folder and reruns both verifiers on it, with the standard library only. The batch step calls Wikimedia's public API, which can refuse for minutes at a time; each request retries with backoff and logs why, and the step itself gets three tries. The first attempt on Actions failed exactly there (Wikidata kept refusing, and the log did not say why), which is why both were added.
+
 ## How the join works
 
 1. The producer reads `mediawiki.revision-tags-change` and keeps only events that newly add MediaWiki's `mw-reverted` tag. Each carries the reverted revision's id and save time. Edit events keep their new revision id.
@@ -57,7 +71,7 @@ PYTHONPATH=src python -m wikistream.analytics top_wikis
 PYTHONPATH=src python -m wikistream.backfill build docs/evidence/revert-join-2026-12-27   # batch: late reverts via the MediaWiki API
 ```
 
-The script that ran the evidence run, including the SIGKILL and restart, is [`docs/evidence/revert-join-2026-12-27/run.sh`](docs/evidence/revert-join-2026-12-27/run.sh).
+One full live run, as the daily workflow runs it: `KAFKA_HOME=/path/to/kafka_2.13-3.7.1 scripts/live_run.sh docs/live/$(date -u +%F)`. The script that ran the 27 December evidence run is [`docs/evidence/revert-join-2026-12-27/run.sh`](docs/evidence/revert-join-2026-12-27/run.sh).
 
 ## Decisions
 
@@ -67,8 +81,8 @@ The script that ran the evidence run, including the SIGKILL and restart, is [`do
 
 ## Limits
 
-- One local run: one Kafka broker, Spark in local mode. The rates describe that hour of Wikimedia traffic, not Wikipedia in general, and say nothing about cluster-scale throughput.
-- Reverts tagged more than 30 minutes after the edit are not joined by the stream, by design; the batch job matches them afterwards, once, over this run (it is not scheduled). Its bot label uses each editor's current user groups, not their groups at edit time. Reverts made without the `mw-reverted` tag are invisible to every join.
+- One Kafka broker and Spark in local mode, on one local machine for the 27 December run and on a GitHub runner for the daily runs. Each run's rates describe that hour of Wikimedia traffic, not Wikipedia in general, and say nothing about cluster-scale throughput.
+- Reverts tagged more than 30 minutes after the edit are not joined by the stream, by design; the batch job matches them afterwards, after each daily run. Its bot label uses each editor's current user groups, not their groups at edit time. Reverts made without the `mw-reverted` tag are invisible to every join.
 - The Wikimedia feed has no durable cursor. The recheck proves Spark processed exactly what Kafka acknowledged, not that every feed event reached Kafka.
 - Bronze holds accepted events only: unusable feed events are skipped, malformed messages go to dead letters, and late or duplicate records are dropped. Silver holds closed minute windows only, so `--once` leaves the newest minutes out.
 - Interrupted replay can enqueue a partial prefix and does not reproduce original offsets, order or batch boundaries, so identical silver aggregates are not guaranteed.
