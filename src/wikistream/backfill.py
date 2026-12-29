@@ -43,25 +43,44 @@ BUCKETS = ("stream", "archive", "api", "unresolved")
 GetJson = Callable[[str, dict], dict]
 
 
-def http_get_json(url: str, params: dict, retries: int = 5) -> dict:
-    """GET with Wikimedia etiquette: a descriptive User-Agent, maxlag, and backoff on lag or 5xx."""
+def _wait_seconds(resp, attempt: int) -> float:
+    """Honor the server's Retry-After; otherwise back off exponentially, capped at a minute."""
+    try:
+        return max(1.0, min(120.0, float(resp.headers.get("Retry-After", ""))))
+    except ValueError:
+        return float(min(60, 2 ** (attempt + 1)))
+
+
+def http_get_json(url: str, params: dict, retries: int = 8, sleep: Callable[[float], None] = time.sleep) -> dict:
+    """GET with Wikimedia etiquette: a descriptive User-Agent, maxlag, and backoff on lag, 429 or 5xx.
+
+    Every retry is logged to stderr with its reason, so a run that gives up says why.
+    """
     import requests  # imported here so `verify` and the tests need no third-party package
 
     params = {**params, "format": "json", "formatversion": 2, "maxlag": 5}
+    reason = ""
     for attempt in range(retries):
-        resp = requests.get(url, params=params, headers={"User-Agent": USER_AGENT}, timeout=30)
-        if resp.status_code == 429 or resp.status_code >= 500:
-            time.sleep(min(30, 2 ** attempt))
-            continue
-        resp.raise_for_status()
-        body = resp.json()
-        if body.get("error", {}).get("code") == "maxlag":
-            time.sleep(int(resp.headers.get("Retry-After", 5)))
-            continue
-        if "error" in body:
-            raise RuntimeError(f"{url}: {body['error']}")
-        return body
-    raise RuntimeError(f"{url}: gave up after {retries} attempts")
+        try:
+            resp = requests.get(url, params=params, headers={"User-Agent": USER_AGENT}, timeout=30)
+        except (requests.ConnectionError, requests.Timeout) as exc:
+            reason, wait = f"{type(exc).__name__}", float(min(60, 2 ** (attempt + 1)))
+        else:
+            if resp.status_code == 429 or resp.status_code >= 500:
+                reason, wait = f"HTTP {resp.status_code}", _wait_seconds(resp, attempt)
+            else:
+                resp.raise_for_status()
+                body = resp.json()
+                if body.get("error", {}).get("code") != "maxlag":
+                    if "error" in body:
+                        raise RuntimeError(f"{url}: {body['error']}")
+                    return body
+                reason, wait = "maxlag", max(5.0, _wait_seconds(resp, attempt))
+        if attempt + 1 < retries:
+            print(f"retry {attempt + 1}/{retries - 1} for {url} after {reason}, waiting {wait:.0f} s",
+                  file=sys.stderr, flush=True)
+            sleep(wait)
+    raise RuntimeError(f"{url}: gave up after {retries} attempts (last: {reason})")
 
 
 def api_endpoints(get_json: GetJson) -> dict[str, str]:
