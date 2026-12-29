@@ -6,7 +6,7 @@
 
 **Which Wikipedia edits get undone, and how fast? Kafka and Spark join two live Wikimedia streams, edits and the revert tags that arrive later. A batch recheck of the raw Kafka archive proves the streaming answer row for row, and a batch job matches the late reverts the stream cannot: 1,425 of 1,427 (99.9%).**
 
-[Results page](https://vasilendata.github.io/projects/wiki-reverts/) · [Daily run history](docs/live/history.csv) · [Evidence folder](docs/evidence/revert-join-2026-12-27/) · [Join code](src/wikistream/job.py) · [Batch job](src/wikistream/backfill.py) · [Full evidence](docs/DETAILS.md)
+[**Live monitor**](https://vasilendata.github.io/projects/wiki-reverts/live/) · [Results page](https://vasilendata.github.io/projects/wiki-reverts/) · [Daily run history](docs/live/history.csv) · [Evidence folder](docs/evidence/revert-join-2026-12-27/) · [Join code](src/wikistream/job.py) · [Batch job](src/wikistream/backfill.py) · [Full evidence](docs/DETAILS.md)
 
 ## Result: live run, 27 December 2026
 
@@ -53,6 +53,18 @@ First run on Actions, 29 December 2026 ([run](https://github.com/VasilenData/wik
 
 `python -m wikistream.history verify docs/live/history.csv` recomputes every row from its folder and reruns both verifiers on it, with the standard library only. The batch step calls Wikimedia's public API, which can refuse for minutes at a time; each request retries with backoff and logs why, and the step itself gets three tries. The first attempt on Actions failed exactly there (Wikidata kept refusing, and the log did not say why), which is why both were added.
 
+## Live monitor in your browser (29 December 2026)
+
+[Open the live monitor](https://vasilendata.github.io/projects/wiki-reverts/live/). It reads the same two Wikimedia streams over one connection and runs this pipeline's join on them in the browser: reverted edits as they happen, with a diff link, editor type (never the username), size change and time to revert, plus a time-to-revert histogram, the 30-minute revert rate once windows close, and a CSV download of the session. `?wiki=enwiki` limits it to one wiki; `?from=5` or `?from=15` replays that many minutes first.
+
+The join is [web/revertjoin.mjs](web/revertjoin.mjs), the rules of `job.py` in plain JavaScript: same parsing, `(wiki, rev_id)` key, 30-minute window, 2-minute watermark with Spark's min policy across the two inputs, and deduplication within the watermark. How it is held to the pipeline:
+
+- **Same rows as Spark.** [web/revertjoin.test.mjs](web/revertjoin.test.mjs) replays the recorded tagged edits and every revert tag of both live runs and gets exactly the rows Spark wrote: 356 (27 December) and 144 (29 December). The rows stay the same when events arrive up to 110 seconds out of order or are repeated after a reconnect, and a tag held back 400 seconds is counted as late and dropped. 15 Node tests; a mutation check (window off by one, 60-second watermark, max instead of min policy, no dedup) fails at least one test each.
+- **One parser in two languages.** [web/fixtures/parse_cases.json](web/fixtures/parse_cases.json) holds 55 raw events, accepted and rejected. [tests/test_parse_parity.py](tests/test_parse_parity.py) checks them against `schema.py`, the Node tests against the JavaScript. Both must return the same record.
+- **Pinned.** The site serves a byte-for-byte copy of this file at commit `7dddcac`, and the site's CI fails if its SHA-256 changes. CI here runs the Node tests and the parity check on every push.
+
+One difference: Spark advances the watermark once per micro-batch, the browser on every event, so it is at least as strict about late rows. The stream is about 6 MB a minute (measured 29 December 2026), so the page pauses in a background tab and after 40 minutes.
+
 ## How the join works
 
 1. The producer reads `mediawiki.revision-tags-change` and keeps only events that newly add MediaWiki's `mw-reverted` tag. Each carries the reverted revision's id and save time. Edit events keep their new revision id.
@@ -92,6 +104,6 @@ One full live run, as the daily workflow runs it: `KAFKA_HOME=/path/to/kafka_2.1
 
 More: [full evidence](docs/DETAILS.md) · [streaming job](src/wikistream/job.py) · [evidence builder](src/wikistream/revert_report.py) · [batch job](src/wikistream/backfill.py) · [producer](src/wikistream/producer.py)
 
-**Stack:** Python, Kafka, Spark Structured Streaming, Parquet, DuckDB, MediaWiki API, pytest, GitHub Actions. Terraform for AWS is validated, not applied.
+**Stack:** Python, Kafka, Spark Structured Streaming, Parquet, DuckDB, MediaWiki API, JavaScript (EventSource, Node test runner), pytest, GitHub Actions. Terraform for AWS is validated, not applied.
 
 <sub>Built with AI assistance on public Wikimedia data.</sub>
