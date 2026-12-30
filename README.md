@@ -60,14 +60,22 @@ First run on Actions, 29 December 2026 ([run](https://github.com/VasilenData/wik
 The join is [web/revertjoin.mjs](web/revertjoin.mjs), the rules of `job.py` in plain JavaScript: same parsing, `(wiki, rev_id)` key, 30-minute window, 2-minute watermark with Spark's min policy across the two inputs, and deduplication within the watermark. How it is held to the pipeline:
 
 - **Same rows as Spark.** [web/revertjoin.test.mjs](web/revertjoin.test.mjs) replays the recorded tagged edits and every revert tag of both live runs and gets exactly the rows Spark wrote: 356 (27 December) and 144 (29 December). The rows stay the same when events arrive up to 110 seconds out of order or are repeated after a reconnect, and a tag held back 400 seconds is counted as late and dropped. 15 Node tests; a mutation check (window off by one, 60-second watermark, max instead of min policy, no dedup) fails at least one test each.
-- **One parser in two languages.** [web/fixtures/parse_cases.json](web/fixtures/parse_cases.json) holds 55 raw events, accepted and rejected. [tests/test_parse_parity.py](tests/test_parse_parity.py) checks them against `schema.py`, the Node tests against the JavaScript. Both must return the same record.
+- **One parser in two languages.** [web/fixtures/parse_cases.json](web/fixtures/parse_cases.json) holds 71 raw events, accepted and rejected, in both tag-stream shapes. [tests/test_parse_parity.py](tests/test_parse_parity.py) checks them against `schema.py`, the Node tests against the JavaScript. Both must return the same record.
 - **Pinned.** The site serves a byte-for-byte copy of this file at commit `7dddcac`, and the site's CI fails if its SHA-256 changes. CI here runs the Node tests and the parity check on every push.
 
 One difference: Spark advances the watermark once per micro-batch, the browser on every event, so it is at least as strict about late rows. The stream is about 6 MB a minute (measured 29 December 2026), so the page pauses in a background tab and after 40 minutes.
 
+## Off a deprecated upstream stream, with a pinned contract (30 December 2026)
+
+Wikimedia deprecated `mediawiki.revision-tags-change`, this pipeline's only source of revert tags, on 30 November 2026. Its replacement, `mediawiki.revision_tags_change.v1`, carries the same facts in a different shape. Before switching, both streams were recorded side by side for 15 minutes: **615 of 615 reverts matched** on `(wiki, rev_id)`, with the same save time and title for every one ([migration notes](docs/SCHEMA_CONTRACT.md), [evidence](docs/evidence/tags-stream-migration-2026-12-30/)). The producer, the daily run and the browser monitor now read the v1 stream.
+
+- **Pinned upstream contract.** Wikimedia's official JSON Schemas for the versions the pipeline reads are pinned in [src/wikistream/schemas/](src/wikistream/schemas/) with each source file's SHA-256. The producer checks every raw event against the schema its `$schema` names and counts breaks and unpinned versions without dropping anything. In the parity capture, **all 82,933 events across three streams conformed**.
+- **Daily drift check.** Each daily run asks Wikimedia's schema repository for new versions, deprecations and edits to pinned files, and [history.csv](docs/live/history.csv) records a `schema_breaks` count.
+- 15 contract tests, 50 parity tests and 16 new shared parse cases; a 10-fault mutation check fails at least one test per fault.
+
 ## How the join works
 
-1. The producer reads `mediawiki.revision-tags-change` and keeps only events that newly add MediaWiki's `mw-reverted` tag. Each carries the reverted revision's id and save time. Edit events keep their new revision id.
+1. The producer reads `mediawiki.revision_tags_change.v1` and keeps only events that newly add MediaWiki's `mw-reverted` tag. Each carries the reverted revision's id and save time. Edit events keep their new revision id.
 2. Both topics are parsed, validated, watermarked (2 minutes) and deduplicated. Spark joins on `(wiki, rev_id)` where the tag arrives between the edit and 30 minutes later, so join state is bounded by the window plus the watermark.
 3. `raw_kafka` archives both topics' bytes and offsets before parsing. `revert_report` rebuilds the join from that archive without Spark, reconciles counts with the producers and writes the evidence folder.
 
