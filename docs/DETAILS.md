@@ -18,7 +18,7 @@ A local streaming data pipeline for Wikimedia's public recent-change feed. Pytho
 | Malformed Kafka messages | Parsing failures go to a dead-letter folder | The test sends 2 malformed messages and checks both land there |
 | Recovery and committed reads | Sinks resume their checkpoints; DuckDB reads only files listed in Spark commit metadata | Integration coverage includes SIGKILL at an observed in-flight batch and missing offsets; unit tests exclude orphan files |
 | Raw capture and replay | `raw_kafka` retains key/value bytes, timestamps and topic/partition/offset before parsing | Integration counts include duplicate, late and malformed messages; replay tests preserve bytes and check acknowledgements |
-| Facts that arrive on another stream, later | Revert tags from `mediawiki.revision-tags-change` are joined to edits on `(wiki, rev_id)` within 30 minutes, with watermarks on both sides | A known-answer integration test, plus a live run whose streaming output equals a batch join of the raw archive ([evidence](evidence/revert-join-2026-12-27/)) |
+| Facts that arrive on another stream, later | Revert tags from `mediawiki.revision_tags_change.v1` (the legacy `mediawiki.revision-tags-change` until 30 December 2026, [migration](SCHEMA_CONTRACT.md)) are joined to edits on `(wiki, rev_id)` within 30 minutes, with watermarks on both sides | A known-answer integration test, plus a live run whose streaming output equals a batch join of the raw archive ([evidence](evidence/revert-join-2026-12-27/)) |
 | Proposed AWS cost controls | Lifecycle rules, a per-query Athena scan limit and a budget alert, defined in Terraform | [Configuration](../infra/terraform) passes validation in CI; no AWS deployment has been tested |
 
 ```mermaid
