@@ -74,7 +74,7 @@ class FakeProducer:
 
 
 def test_reverts_stream_publishes_only_new_reverts_to_its_topic():
-    _, topic, normalize, encoder = STREAMS["reverts"]
+    _, topic, normalize, encoder, _ = STREAMS["reverts"]
     producer = FakeProducer()
     stats = publish(iter([tag_event(), tag_event(tags=["x"]), tag_event(rev_id=43)]), producer,
                     topic=topic, normalize=normalize, encoder=encoder)
