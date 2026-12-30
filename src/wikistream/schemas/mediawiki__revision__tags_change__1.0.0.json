@@ -1,0 +1,400 @@
+{
+ "title": "mediawiki/revision/tags_change",
+ "description": "Represents an update to the change tags attached to a single MediaWiki revision. The tagged revision is identified by revision.rev_id, and is always the revision described by the revision field.\nThis models MediaWiki's RevisionTagsUpdatedEvent domain event. See https://www.mediawiki.org/wiki/Manual:Tags\n",
+ "$id": "/mediawiki/revision/tags_change/1.0.0",
+ "$schema": "https://json-schema.org/draft-07/schema#",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "dt",
+  "meta",
+  "page",
+  "revision",
+  "wiki_id"
+ ],
+ "properties": {
+  "$schema": {
+   "description": "A URI identifying the JSONSchema for this event. This should match an schema's $id in a schema repository. E.g. /schema/title/1.0.0\n",
+   "type": "string"
+  },
+  "dt": {
+   "description": "ISO-8601 formatted timestamp of when the event occurred/was generated in UTC), AKA 'event time'. This is different than meta.dt, which is used as the time the system received this event.\n",
+   "type": "string",
+   "format": "date-time",
+   "maxLength": 128
+  },
+  "meta": {
+   "type": "object",
+   "required": [
+    "stream"
+   ],
+   "properties": {
+    "domain": {
+     "description": "Domain the event or entity pertains to",
+     "type": "string",
+     "minLength": 1
+    },
+    "dt": {
+     "description": "Time the event was received by the system, in UTC ISO-8601 format",
+     "type": "string",
+     "format": "date-time",
+     "maxLength": 128
+    },
+    "id": {
+     "description": "Unique ID of this event",
+     "type": "string"
+    },
+    "request_id": {
+     "description": "Unique ID of the request that caused the event",
+     "type": "string"
+    },
+    "stream": {
+     "description": "Name of the stream (dataset) that this event belongs in",
+     "type": "string",
+     "minLength": 1
+    },
+    "uri": {
+     "description": "Unique URI identifying the event or entity",
+     "type": "string",
+     "format": "uri-reference",
+     "maxLength": 8192
+    }
+   }
+  },
+  "page": {
+   "title": "fragment/mediawiki/state/entity/page",
+   "description": "The page the tagged revision belongs to.\n",
+   "$id": "/fragment/mediawiki/state/entity/page/2.2.0",
+   "$schema": "https://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "page_id",
+    "page_title"
+   ],
+   "properties": {
+    "is_redirect": {
+     "description": "True if the page is a redirect page at the time of this event.",
+     "type": "boolean"
+    },
+    "namespace_id": {
+     "description": "The id of the namespace this page belongs to. This value can be negative.\n",
+     "type": "integer",
+     "maximum": 9007199254740991,
+     "minimum": -9007199254740991
+    },
+    "namespace_is_content": {
+     "description": "True if the namespace of the page is a content namespace (via $wgContentNamespaces) at the time of this event.\n",
+     "type": "boolean"
+    },
+    "page_id": {
+     "description": "The (database) page ID of the page.",
+     "type": "integer",
+     "maximum": 9007199254740991,
+     "minimum": 0
+    },
+    "page_title": {
+     "description": "The normalized title of the page.",
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "examples": [
+    {
+     "is_redirect": false,
+     "namespace_id": -6305039478318694,
+     "namespace_is_content": false,
+     "page_id": 1351079888211148,
+     "page_title": "dolor"
+    }
+   ]
+  },
+  "performer": {
+   "title": "fragment/mediawiki/state/entity/user",
+   "description": "The MediaWiki actor that performed the change, if available. Not being set does not necessarily mean that the action was automated.\n",
+   "$id": "/fragment/mediawiki/state/entity/user/1.3.0",
+   "$schema": "https://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "edit_count": {
+     "description": "The number of edits this user has made at the time of this event. Not present for non permanent users.\n",
+     "type": "integer",
+     "maximum": 9007199254740991,
+     "minimum": 0
+    },
+    "first_edit_dt": {
+     "description": "The datetime of the user account's first edit. Not present for non-existent/anonymous users.\n",
+     "type": "string",
+     "format": "date-time",
+     "maxLength": 128
+    },
+    "groups": {
+     "description": "A list of the groups this user belongs to.  E.g. bot, sysop etc. Not present for non permanent users.\n",
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "is_bot": {
+     "description": "True if this user is considered to be a bot at the time of this event. This is checked via the $user->isBot() method, which considers both user_groups and user permissions.\n",
+     "type": "boolean"
+    },
+    "is_system": {
+     "description": "True if the user is a MediaWiki 'system' user. These are users that cannot 'authenticate'.  These are usually listed in ReservedUsernames.\n",
+     "type": "boolean"
+    },
+    "is_temp": {
+     "description": "True if the user is an autocreated temporary MediaWiki user. This is used for IP masking.\n",
+     "type": "boolean"
+    },
+    "registration_dt": {
+     "description": "The datetime of the user account registration. Not present for non permanent users or if missing in the MW database.\n",
+     "type": "string",
+     "format": "date-time",
+     "maxLength": 128
+    },
+    "user_central_id": {
+     "description": "Global cross-wiki user ID. See: https://www.mediawiki.org/wiki/Manual:Central_ID\n",
+     "type": "integer",
+     "maximum": 9007199254740991,
+     "minimum": 0
+    },
+    "user_id": {
+     "description": "MediaWiki User ID. This is optional, and will not be present for non permanent users.\n",
+     "type": "integer",
+     "maximum": 9007199254740991,
+     "minimum": 0
+    },
+    "user_text": {
+     "description": "The user name or text representation of the user that performed this change.\n",
+     "type": "string",
+     "minLength": 1
+    },
+    "wiki_id": {
+     "description": "The wiki ID of the wiki the user belongs to.\n",
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "examples": [
+    {
+     "edit_count": 1351079888211148,
+     "first_edit_dt": "2021-01-01T00:00:00.0Z",
+     "groups": [
+      "dolor"
+     ],
+     "is_bot": false,
+     "is_system": false,
+     "is_temp": false,
+     "registration_dt": "2021-01-01T00:00:00.0Z",
+     "user_central_id": 1351079888211148,
+     "user_id": 1351079888211148,
+     "user_text": "dolor",
+     "wiki_id": "dolor"
+    }
+   ]
+  },
+  "prior_state": {
+   "description": "The prior state of the change tags before this update.\n",
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "tags": {
+     "description": "The tags that were attached to this entity before this update. Empty if there were no tags before this update. If this is used for a public stream, there must only be public tags here.\n",
+     "type": "array",
+     "items": {
+      "title": "fragment/mediawiki/state/entity/tag",
+      "description": "A single change tag attached to this entity.\n",
+      "$id": "/fragment/mediawiki/state/entity/tag/1.0.0",
+      "$schema": "https://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "tag_name"
+      ],
+      "properties": {
+       "params": {
+        "description": "Extra parameters associated with this tag on this entity, as stored in change_tag.ct_params. The format is defined by whatever tagged the change, so this is an opaque string.\n",
+        "type": "string"
+       },
+       "tag_id": {
+        "description": "The numeric id of the change tag, as stored in change_tag_def.ctd_id (a.k.a. change_tag.ct_tag_id). NOTE: This id is local to wiki_id; the same tag_name can potentially have different tag_ids on different wikis.\n",
+        "type": "integer",
+        "maximum": 9007199254740991,
+        "minimum": 0
+       },
+       "tag_name": {
+        "description": "The name of the change tag at the time of this event, as stored in change_tag_def.ctd_name. E.g. mw-rollback, visualeditor, etc.\n",
+        "type": "string",
+        "minLength": 1
+       }
+      },
+      "examples": [
+       {
+        "tag_id": 1351079888211148,
+        "tag_name": "dolor"
+       }
+      ]
+     }
+    }
+   }
+  },
+  "revision": {
+   "title": "fragment/mediawiki/state/entity/revision",
+   "description": "The revision the tags in this event are attached to. revision.rev_id is the revision.rev_id column that change_tag.ct_rev_id refers to.\n",
+   "$id": "/fragment/mediawiki/state/entity/revision/2.0.0",
+   "$schema": "https://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "rev_id"
+   ],
+   "properties": {
+    "comment": {
+     "description": "The comment left by the editor when this revision was made.",
+     "type": "string"
+    },
+    "is_comment_visible": {
+     "description": "Whether the comment of the revision is visible. See RevisionRecord->DELETED_COMMENT.\n",
+     "type": "boolean"
+    },
+    "is_content_visible": {
+     "description": "Whether the revision's content body is visible. If this is false, then content should be redacted. See RevisionRecord->DELETED_TEXT\n",
+     "type": "boolean"
+    },
+    "is_editor_visible": {
+     "description": "Whether the revision's editor information is visible. Affects editor field. See RevisionRecord->DELETED_USER\n",
+     "type": "boolean"
+    },
+    "is_minor_edit": {
+     "description": "True if the editor marked this revision as a minor edit.",
+     "type": "boolean"
+    },
+    "rev_dt": {
+     "description": "Time this revision was created. This is rev_timestamp in the MediaWiki database.\n",
+     "type": "string",
+     "format": "date-time",
+     "maxLength": 128
+    },
+    "rev_id": {
+     "description": "The (database) revision ID.",
+     "type": "integer",
+     "maximum": 9007199254740991,
+     "minimum": 1
+    },
+    "rev_parent_id": {
+     "description": "This revision's parent rev_id.",
+     "type": "integer",
+     "maximum": 9007199254740991,
+     "minimum": 0
+    },
+    "rev_sha1": {
+     "description": "sha1 sum considering all the content slots for this revision.\n",
+     "type": "string"
+    },
+    "rev_size": {
+     "description": "Byte size 'sum' of all the content slots for this revision. This 'size' is approximate, but may not be exact, depending on the kind of data that is stored in the content slots.\n",
+     "type": "integer",
+     "maximum": 9007199254740991,
+     "minimum": 0
+    }
+   },
+   "examples": [
+    {
+     "comment": "dolor",
+     "is_comment_visible": false,
+     "is_content_visible": false,
+     "is_editor_visible": false,
+     "is_minor_edit": false,
+     "rev_dt": "2021-01-01T00:00:00.0Z",
+     "rev_id": 1351079888211149,
+     "rev_parent_id": 1351079888211148,
+     "rev_sha1": "dolor",
+     "rev_size": 1351079888211148
+    }
+   ]
+  },
+  "tags": {
+   "description": "The tags attached to this entity after this update. Empty if there are no tags after this update. If this is used for a public stream, there must only be public tags here.\n",
+   "type": "array",
+   "items": {
+    "title": "fragment/mediawiki/state/entity/tag",
+    "description": "A single change tag attached to this entity.\n",
+    "$id": "/fragment/mediawiki/state/entity/tag/1.0.0",
+    "$schema": "https://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "tag_name"
+    ],
+    "properties": {
+     "params": {
+      "description": "Extra parameters associated with this tag on this entity, as stored in change_tag.ct_params. The format is defined by whatever tagged the change, so this is an opaque string.\n",
+      "type": "string"
+     },
+     "tag_id": {
+      "description": "The numeric id of the change tag, as stored in change_tag_def.ctd_id (a.k.a. change_tag.ct_tag_id). NOTE: This id is local to wiki_id; the same tag_name can potentially have different tag_ids on different wikis.\n",
+      "type": "integer",
+      "maximum": 9007199254740991,
+      "minimum": 0
+     },
+     "tag_name": {
+      "description": "The name of the change tag at the time of this event, as stored in change_tag_def.ctd_name. E.g. mw-rollback, visualeditor, etc.\n",
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "examples": [
+     {
+      "tag_id": 1351079888211148,
+      "tag_name": "dolor"
+     }
+    ]
+   }
+  },
+  "wiki_id": {
+   "description": "The wiki ID, which is usually the same as the MediaWiki database name. E.g. enwiki, metawiki, etc. This is the wiki on which this change tags update occurred.\n",
+   "type": "string",
+   "minLength": 1
+  }
+ },
+ "definitions": {
+  "tag": {
+   "title": "fragment/mediawiki/state/entity/tag",
+   "description": "A single change tag attached to this entity.\n",
+   "$id": "/fragment/mediawiki/state/entity/tag/1.0.0",
+   "$schema": "https://json-schema.org/draft-07/schema#",
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "tag_name"
+   ],
+   "properties": {
+    "params": {
+     "description": "Extra parameters associated with this tag on this entity, as stored in change_tag.ct_params. The format is defined by whatever tagged the change, so this is an opaque string.\n",
+     "type": "string"
+    },
+    "tag_id": {
+     "description": "The numeric id of the change tag, as stored in change_tag_def.ctd_id (a.k.a. change_tag.ct_tag_id). NOTE: This id is local to wiki_id; the same tag_name can potentially have different tag_ids on different wikis.\n",
+     "type": "integer",
+     "maximum": 9007199254740991,
+     "minimum": 0
+    },
+    "tag_name": {
+     "description": "The name of the change tag at the time of this event, as stored in change_tag_def.ctd_name. E.g. mw-rollback, visualeditor, etc.\n",
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "examples": [
+    {
+     "tag_id": 1351079888211148,
+     "tag_name": "dolor"
+    }
+   ]
+  }
+ }
+}
