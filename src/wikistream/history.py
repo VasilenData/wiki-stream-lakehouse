@@ -24,13 +24,22 @@ FIELDS = (
     "dead_letters", "joined_within_30m", "human_edits", "human_reverted_30m", "human_pct",
     "bot_edits", "bot_reverted_30m", "bot_pct", "matched_pct", "matched_stream", "matched_archive",
     "matched_api", "unresolved", "bot_share_of_reverts_pct", "median_hours_temporary",
-    "median_hours_registered", "median_hours_bot",
+    "median_hours_registered", "median_hours_bot", "schema_breaks",
 )
 DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 def _pct(part: int, whole: int) -> str:
     return f"{100 * part / whole:.2f}" if whole else ""
+
+
+def _schema_breaks(producers: dict) -> int | None:
+    """Events that broke their pinned upstream schema or named an unpinned version, over both
+    producers. None for runs from before the contract was recorded (until 30 December 2026)."""
+    found = [p["schema"] for p in producers.values() if isinstance(p.get("schema"), dict)]
+    if not found:
+        return None
+    return sum(s["nonconforming"] + s["unpinned_version"] for s in found)
 
 
 def row(folder: Path, date: str, run_url: str = "", root: Path | None = None) -> dict[str, str]:
@@ -70,6 +79,7 @@ def row(folder: Path, date: str, run_url: str = "", root: Path | None = None) ->
         "median_hours_temporary": medians.get("temporary", ""),
         "median_hours_registered": medians.get("registered", ""),
         "median_hours_bot": medians.get("bot", ""),
+        "schema_breaks": _schema_breaks(p),
     }
     return {k: "" if values[k] is None else str(values[k]).lower() if isinstance(values[k], bool) else str(values[k])
             for k in FIELDS}
@@ -125,7 +135,8 @@ def verify(history: Path) -> list[str]:
         if not folder.is_dir():
             continue  # pruned: the row stays as recorded
         again = row(folder, r["date"], r["run_url"], root=root)
-        problems += [f"{r['date']} {k}: stored {r[k]!r}, folder gives {again[k]!r}" for k in FIELDS if r[k] != again[k]]
+        problems += [f"{r['date']} {k}: stored {r.get(k)!r}, folder gives {again[k]!r}"
+                     for k in FIELDS if r.get(k, "") != again[k]]
         problems += [f"{r['date']} stream join: {p}" for p in revert_report.verify(str(folder))]
         problems += [f"{r['date']} batch: {p}" for p in backfill.verify(str(folder))]
     return problems
