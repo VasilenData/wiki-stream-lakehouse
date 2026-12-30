@@ -1,0 +1,50 @@
+{
+  "started_at": 1798655760,
+  "ended_at": 1798656660,
+  "streams": {
+    "legacy": {
+      "url": "https://stream.wikimedia.org/v2/stream/mediawiki.revision-tags-change",
+      "events": 21807,
+      "revert_tagged": 803,
+      "schema": {
+        "checked": 21807,
+        "conforming": 21807,
+        "nonconforming": 0,
+        "unpinned_version": 0,
+        "versions": {
+          "/mediawiki/revision/tags-change/1.0.0": 21807
+        },
+        "examples": []
+      }
+    },
+    "v1": {
+      "url": "https://stream.wikimedia.org/v2/stream/mediawiki.revision_tags_change.v1",
+      "events": 21799,
+      "revert_tagged": 803,
+      "schema": {
+        "checked": 21799,
+        "conforming": 21799,
+        "nonconforming": 0,
+        "unpinned_version": 0,
+        "versions": {
+          "/mediawiki/revision/tags_change/1.0.0": 21799
+        },
+        "examples": []
+      }
+    },
+    "edits": {
+      "url": "https://stream.wikimedia.org/v2/stream/recentchange",
+      "events": 39327,
+      "schema": {
+        "checked": 39327,
+        "conforming": 39327,
+        "nonconforming": 0,
+        "unpinned_version": 0,
+        "versions": {
+          "/mediawiki/recentchange/1.0.0": 39327
+        },
+        "examples": []
+      }
+    }
+  }
+}
