@@ -36,6 +36,11 @@ jobs:
           python-version: "3.11"
           cache: pip
       - run: pip install -r requirements.txt
+      - name: Reuse the checksum-verified Kafka download
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/kafka/kafka_2.13-3.7.1
+          key: kafka_2.13-3.7.1-sha512-78e98523
       - run: bash scripts/start_kafka.sh "$RUNNER_TEMP/kafka"
       - name: Capture, join, kill and restart, drain, backfill, verify
         env:
