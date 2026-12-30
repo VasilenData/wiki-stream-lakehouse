@@ -1,7 +1,7 @@
 // The revert join from src/wikistream/job.py, in plain JavaScript, so a browser can run it on the live
 // Wikimedia streams. Same rules as the Spark job:
 //
-// * Edits come from `recentchange`, revert tags from `mediawiki.revision-tags-change`, parsed exactly like
+// * Edits come from `recentchange`, revert tags from `mediawiki.revision_tags_change.v1`, parsed exactly like
 //   schema.slim() and schema.slim_revert() (web/fixtures/parse_cases.json holds the shared cases).
 // * An edit and a revert tag match when wiki and rev_id are equal and the tag arrives no earlier than the edit
 //   and at most `windowSeconds` (30 minutes) after it.
@@ -72,26 +72,47 @@ export function epochSeconds(text) {
   return Number.isNaN(ms) ? null : Math.floor(ms / 1000);
 }
 
-/** schema.slim_revert(): a tags-change event that newly adds mw-reverted, as a revert record, or null. */
+const TAGS_CHANGE_V1 = "/mediawiki/revision/tags_change/";
+
+/** schema._revert_record(): the checks and record both tag-event shapes share. */
+function revertRecord(wiki, revId, saved, meta, title) {
+  if (!nonEmpty(wiki) || !isId(revId)) return null;
+  const revTs = epochSeconds(saved);
+  const taggedTs = isObj(meta) ? epochSeconds(meta.dt) : null;
+  if (revTs === null || taggedTs === null || taggedTs < revTs) return null;
+  return { wiki, rev_id: revId, rev_ts: revTs, tagged_ts: taggedTs, title: head(title === undefined ? "" : pyStr(title), 300) };
+}
+
+const tagNames = (tags) => new Set(tags.filter(isObj).map((t) => t.tag_name));
+
+/** schema._slim_revert_v1(): `mediawiki.revision_tags_change.v1`, tags as objects, facts under revision and page. */
+function slimRevertV1(raw) {
+  const tags = raw.tags;
+  const prior = or(raw.prior_state, {});
+  if (!Array.isArray(tags) || !isObj(prior)) return null;
+  const priorTags = or(prior.tags, []);
+  if (!Array.isArray(priorTags)) return null;
+  if (!tagNames(tags).has(REVERTED_TAG) || tagNames(priorTags).has(REVERTED_TAG)) return null;
+  const revision = raw.revision;
+  const page = or(raw.page, {});
+  if (!isObj(revision) || !isObj(page)) return null;
+  return revertRecord(raw.wiki_id, revision.rev_id, revision.rev_dt, raw.meta, page.page_title);
+}
+
+/**
+ * schema.slim_revert(): a tags-change event that newly adds mw-reverted, as a revert record, or null.
+ * `$schema` picks the parser: the v1 stream nests its facts, the legacy stream (deprecated by Wikimedia on
+ * 30 November 2026) is flat and lists tag names.
+ */
 export function slimRevert(raw) {
   if (!isObj(raw)) return null;
+  if (typeof raw.$schema === "string" && raw.$schema.startsWith(TAGS_CHANGE_V1)) return slimRevertV1(raw);
   const tags = raw.tags;
   const prior = or(raw.prior_state, {});
   if (!Array.isArray(tags) || !isObj(prior)) return null;
   const priorTags = or(prior.tags, []);
   if (!Array.isArray(priorTags) || !tags.includes(REVERTED_TAG) || priorTags.includes(REVERTED_TAG)) return null;
-  const wiki = raw.database;
-  if (!nonEmpty(wiki) || !isId(raw.rev_id)) return null;
-  const revTs = epochSeconds(raw.rev_timestamp);
-  const taggedTs = isObj(raw.meta) ? epochSeconds(raw.meta.dt) : null;
-  if (revTs === null || taggedTs === null || taggedTs < revTs) return null;
-  return {
-    wiki,
-    rev_id: raw.rev_id,
-    rev_ts: revTs,
-    tagged_ts: taggedTs,
-    title: head(raw.page_title === undefined ? "" : pyStr(raw.page_title), 300),
-  };
+  return revertRecord(raw.database, raw.rev_id, raw.rev_timestamp, raw.meta, raw.page_title);
 }
 
 const newStats = () => ({
