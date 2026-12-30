@@ -61,7 +61,7 @@ The join is [web/revertjoin.mjs](web/revertjoin.mjs), the rules of `job.py` in p
 
 - **Same rows as Spark.** [web/revertjoin.test.mjs](web/revertjoin.test.mjs) replays the recorded tagged edits and every revert tag of both live runs and gets exactly the rows Spark wrote: 356 (27 December) and 144 (29 December). The rows stay the same when events arrive up to 110 seconds out of order or are repeated after a reconnect, and a tag held back 400 seconds is counted as late and dropped. 15 Node tests; a mutation check (window off by one, 60-second watermark, max instead of min policy, no dedup) fails at least one test each.
 - **One parser in two languages.** [web/fixtures/parse_cases.json](web/fixtures/parse_cases.json) holds 71 raw events, accepted and rejected, in both tag-stream shapes. [tests/test_parse_parity.py](tests/test_parse_parity.py) checks them against `schema.py`, the Node tests against the JavaScript. Both must return the same record.
-- **Pinned.** The site serves a byte-for-byte copy of this file at commit `7dddcac`, and the site's CI fails if its SHA-256 changes. CI here runs the Node tests and the parity check on every push.
+- **Pinned.** The site serves a byte-for-byte copy of this file at commit `44fdee2`, and the site's CI fails if its SHA-256 changes. CI here runs the Node tests and the parity check on every push.
 
 One difference: Spark advances the watermark once per micro-batch, the browser on every event, so it is at least as strict about late rows. The stream is about 6 MB a minute (measured 29 December 2026), so the page pauses in a background tab and after 40 minutes.
 
