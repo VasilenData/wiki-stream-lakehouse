@@ -81,4 +81,8 @@ for attempt in 1 2 3; do
 done
 python -m wikistream.revert_report verify "$OUT"
 python -m wikistream.backfill verify "$OUT"
+# Upstream contract: the producers' stats already count events per pinned schema version. This also
+# asks Wikimedia's schema repository for new versions or deprecations. It records, never blocks.
+python -m wikistream.contract upstream --out "$OUT/upstream_schemas.json" > /dev/null \
+  || echo "upstream schema check could not reach schema.wikimedia.org" >&2
 echo "live run complete: $OUT"
