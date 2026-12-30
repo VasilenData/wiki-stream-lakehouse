@@ -9,14 +9,19 @@ import time
 
 import requests
 
+from .contract import Contract
 from .schema import REVERTS_TOPIC, TOPIC, encode, encode_revert, slim, slim_revert
 
 URL = "https://stream.wikimedia.org/v2/stream/recentchange"
-REVERTS_URL = "https://stream.wikimedia.org/v2/stream/mediawiki.revision-tags-change"
-# name -> (source URL, Kafka topic, normalizer, encoder)
+REVERTS_URL = "https://stream.wikimedia.org/v2/stream/mediawiki.revision_tags_change.v1"
+# Deprecated by Wikimedia on 2026-11-30; kept for comparison runs (docs/SCHEMA_CONTRACT.md).
+LEGACY_REVERTS_URL = "https://stream.wikimedia.org/v2/stream/mediawiki.revision-tags-change"
+# name -> (source URL, Kafka topic, normalizer, encoder, schema family the stream should carry)
 STREAMS = {
-    "edits": (URL, TOPIC, slim, encode),
-    "reverts": (REVERTS_URL, REVERTS_TOPIC, slim_revert, encode_revert),
+    "edits": (URL, TOPIC, slim, encode, "/mediawiki/recentchange/"),
+    "reverts": (REVERTS_URL, REVERTS_TOPIC, slim_revert, encode_revert, "/mediawiki/revision/tags_change/"),
+    "reverts-legacy": (LEGACY_REVERTS_URL, REVERTS_TOPIC, slim_revert, encode_revert,
+                       "/mediawiki/revision/tags-change/"),
 }
 log = logging.getLogger("producer")
 
@@ -81,11 +86,14 @@ def stream_events(url: str = URL):
         backoff = min(backoff * 2, 30)
 
 
-def publish(events, producer, seconds: int = 0, topic: str = TOPIC, normalize=slim, encoder=encode) -> dict:
+def publish(events, producer, seconds: int = 0, topic: str = TOPIC, normalize=slim, encoder=encode,
+            contract: Contract | None = None) -> dict:
     """Count broker acknowledgements; a queued record is not yet delivered.
 
     `skipped` counts source events the normalizer rejects. For the reverts stream that is
     every tag change other than a newly added `mw-reverted`, so it is expected to be large.
+    With a contract, every raw event is also checked against its pinned upstream schema; the
+    counts land in the stats under `schema` and never change what is published.
     """
     queued = delivered = skipped = 0
     errors = []
@@ -99,6 +107,8 @@ def publish(events, producer, seconds: int = 0, topic: str = TOPIC, normalize=sl
             delivered += 1
 
     for raw in events:
+        if contract is not None:
+            contract.check(raw)
         rec = normalize(raw)
         if rec is None:
             skipped += 1
@@ -113,7 +123,10 @@ def publish(events, producer, seconds: int = 0, topic: str = TOPIC, normalize=sl
     if errors or outstanding or delivered != queued:
         raise RuntimeError(f"Kafka delivery incomplete: queued={queued}, acknowledged={delivered}, "
                            f"outstanding={outstanding}, errors={len(errors)}")
-    return {"queued": queued, "acknowledged": delivered, "skipped": skipped}
+    stats = {"queued": queued, "acknowledged": delivered, "skipped": skipped}
+    if contract is not None:
+        stats["schema"] = contract.summary()
+    return stats
 
 
 def main() -> None:
@@ -123,7 +136,8 @@ def main() -> None:
     ap.add_argument("--bootstrap", default=os.getenv("KAFKA_BOOTSTRAP", "localhost:9092"))
     ap.add_argument("--seconds", type=int, default=0, help="stop after N seconds (0 = run forever)")
     ap.add_argument("--stream", choices=STREAMS, default="edits",
-                    help="edits: recent changes; reverts: edits newly tagged mw-reverted")
+                    help="edits: recent changes; reverts: edits newly tagged mw-reverted; "
+                         "reverts-legacy: the same from the deprecated stream")
     ap.add_argument("--stats", help="write the run counts to this JSON file")
     a = ap.parse_args()
     if a.seconds < 0:
@@ -132,13 +146,18 @@ def main() -> None:
     # acks=all + idempotence: no duplicates from producer retries
     p = Producer({"bootstrap.servers": a.bootstrap, "enable.idempotence": True, "acks": "all",
                   "linger.ms": 50, "compression.type": "lz4"})
-    url, topic, normalize, encoder = STREAMS[a.stream]
+    url, topic, normalize, encoder, family = STREAMS[a.stream]
     started, started_at = time.monotonic(), time.time()
-    stats = publish(stream_events(url), p, a.seconds, topic, normalize, encoder)
+    contract = Contract(expected=family)
+    stats = publish(stream_events(url), p, a.seconds, topic, normalize, encoder, contract)
     stats.update(stream=a.stream, topic=topic, started_at=int(started_at), ended_at=int(time.time()),
                  seconds=round(time.monotonic() - started, 1))
     log.info("done %s acknowledged=%d queued=%d skipped=%d in %.0fs", a.stream, stats["acknowledged"],
              stats["queued"], stats["skipped"], stats["seconds"])
+    schema = stats["schema"]
+    if schema["nonconforming"] or schema["unpinned_version"]:
+        log.warning("upstream contract: %d of %d events broke their pinned schema, %d named an unpinned version: %s",
+                    schema["nonconforming"], schema["checked"], schema["unpinned_version"], schema["examples"])
     if a.stats:
         with open(a.stats, "w", encoding="utf-8") as f:
             json.dump(stats, f, indent=2)
