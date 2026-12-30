@@ -1548,6 +1548,659 @@
    "name": "null",
    "raw": null,
    "expected": null
+  },
+  {
+   "name": "v1: newly reverted",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags_change/1.0.0",
+    "dt": "2026-12-29T06:13:40Z",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision_tags_change.v1",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "wiki_id": "enwiki",
+    "page": {
+     "page_id": 24419,
+     "page_title": "Porto",
+     "namespace_id": 0
+    },
+    "revision": {
+     "rev_id": 1265432199,
+     "rev_dt": "2026-12-29T06:12:38Z",
+     "rev_parent_id": 1265400000
+    },
+    "tags": [
+     {
+      "tag_name": "mobile edit",
+      "tag_id": 3
+     },
+     {
+      "tag_name": "mw-reverted",
+      "tag_id": 590,
+      "params": "{\"revertMethod\":3}"
+     }
+    ],
+    "prior_state": {
+     "tags": [
+      {
+       "tag_name": "mobile edit",
+       "tag_id": 3
+      }
+     ]
+    }
+   },
+   "expected": {
+    "wiki": "enwiki",
+    "rev_id": 1265432199,
+    "rev_ts": 1798524758,
+    "tagged_ts": 1798524820,
+    "title": "Porto"
+   }
+  },
+  {
+   "name": "v1: already reverted before",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags_change/1.0.0",
+    "dt": "2026-12-29T06:13:40Z",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision_tags_change.v1",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "wiki_id": "enwiki",
+    "page": {
+     "page_id": 24419,
+     "page_title": "Porto",
+     "namespace_id": 0
+    },
+    "revision": {
+     "rev_id": 1265432199,
+     "rev_dt": "2026-12-29T06:12:38Z",
+     "rev_parent_id": 1265400000
+    },
+    "tags": [
+     {
+      "tag_name": "mobile edit",
+      "tag_id": 3
+     },
+     {
+      "tag_name": "mw-reverted",
+      "tag_id": 590,
+      "params": "{\"revertMethod\":3}"
+     }
+    ],
+    "prior_state": {
+     "tags": [
+      {
+       "tag_name": "mobile edit"
+      },
+      {
+       "tag_name": "mw-reverted"
+      }
+     ]
+    }
+   },
+   "expected": null
+  },
+  {
+   "name": "v1: other tag only",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags_change/1.0.0",
+    "dt": "2026-12-29T06:13:40Z",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision_tags_change.v1",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "wiki_id": "enwiki",
+    "page": {
+     "page_id": 24419,
+     "page_title": "Porto",
+     "namespace_id": 0
+    },
+    "revision": {
+     "rev_id": 1265432199,
+     "rev_dt": "2026-12-29T06:12:38Z",
+     "rev_parent_id": 1265400000
+    },
+    "tags": [
+     {
+      "tag_name": "mobile edit"
+     }
+    ],
+    "prior_state": {
+     "tags": [
+      {
+       "tag_name": "mobile edit",
+       "tag_id": 3
+      }
+     ]
+    }
+   },
+   "expected": null
+  },
+  {
+   "name": "v1: tag names as plain strings",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags_change/1.0.0",
+    "dt": "2026-12-29T06:13:40Z",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision_tags_change.v1",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "wiki_id": "enwiki",
+    "page": {
+     "page_id": 24419,
+     "page_title": "Porto",
+     "namespace_id": 0
+    },
+    "revision": {
+     "rev_id": 1265432199,
+     "rev_dt": "2026-12-29T06:12:38Z",
+     "rev_parent_id": 1265400000
+    },
+    "tags": [
+     "mobile edit",
+     "mw-reverted"
+    ],
+    "prior_state": {
+     "tags": [
+      {
+       "tag_name": "mobile edit",
+       "tag_id": 3
+      }
+     ]
+    }
+   },
+   "expected": null
+  },
+  {
+   "name": "v1: tags not a list",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags_change/1.0.0",
+    "dt": "2026-12-29T06:13:40Z",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision_tags_change.v1",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "wiki_id": "enwiki",
+    "page": {
+     "page_id": 24419,
+     "page_title": "Porto",
+     "namespace_id": 0
+    },
+    "revision": {
+     "rev_id": 1265432199,
+     "rev_dt": "2026-12-29T06:12:38Z",
+     "rev_parent_id": 1265400000
+    },
+    "tags": {
+     "tag_name": "mw-reverted"
+    },
+    "prior_state": {
+     "tags": [
+      {
+       "tag_name": "mobile edit",
+       "tag_id": 3
+      }
+     ]
+    }
+   },
+   "expected": null
+  },
+  {
+   "name": "v1: prior_state missing",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags_change/1.0.0",
+    "dt": "2026-12-29T06:13:40Z",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision_tags_change.v1",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "wiki_id": "enwiki",
+    "page": {
+     "page_id": 24419,
+     "page_title": "Porto",
+     "namespace_id": 0
+    },
+    "revision": {
+     "rev_id": 1265432199,
+     "rev_dt": "2026-12-29T06:12:38Z",
+     "rev_parent_id": 1265400000
+    },
+    "tags": [
+     {
+      "tag_name": "mobile edit",
+      "tag_id": 3
+     },
+     {
+      "tag_name": "mw-reverted",
+      "tag_id": 590,
+      "params": "{\"revertMethod\":3}"
+     }
+    ]
+   },
+   "expected": {
+    "wiki": "enwiki",
+    "rev_id": 1265432199,
+    "rev_ts": 1798524758,
+    "tagged_ts": 1798524820,
+    "title": "Porto"
+   }
+  },
+  {
+   "name": "v1: prior tags null",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags_change/1.0.0",
+    "dt": "2026-12-29T06:13:40Z",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision_tags_change.v1",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "wiki_id": "enwiki",
+    "page": {
+     "page_id": 24419,
+     "page_title": "Porto",
+     "namespace_id": 0
+    },
+    "revision": {
+     "rev_id": 1265432199,
+     "rev_dt": "2026-12-29T06:12:38Z",
+     "rev_parent_id": 1265400000
+    },
+    "tags": [
+     {
+      "tag_name": "mobile edit",
+      "tag_id": 3
+     },
+     {
+      "tag_name": "mw-reverted",
+      "tag_id": 590,
+      "params": "{\"revertMethod\":3}"
+     }
+    ],
+    "prior_state": {
+     "tags": null
+    }
+   },
+   "expected": {
+    "wiki": "enwiki",
+    "rev_id": 1265432199,
+    "rev_ts": 1798524758,
+    "tagged_ts": 1798524820,
+    "title": "Porto"
+   }
+  },
+  {
+   "name": "v1: prior tags not a list",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags_change/1.0.0",
+    "dt": "2026-12-29T06:13:40Z",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision_tags_change.v1",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "wiki_id": "enwiki",
+    "page": {
+     "page_id": 24419,
+     "page_title": "Porto",
+     "namespace_id": 0
+    },
+    "revision": {
+     "rev_id": 1265432199,
+     "rev_dt": "2026-12-29T06:12:38Z",
+     "rev_parent_id": 1265400000
+    },
+    "tags": [
+     {
+      "tag_name": "mobile edit",
+      "tag_id": 3
+     },
+     {
+      "tag_name": "mw-reverted",
+      "tag_id": 590,
+      "params": "{\"revertMethod\":3}"
+     }
+    ],
+    "prior_state": {
+     "tags": "mw-reverted"
+    }
+   },
+   "expected": null
+  },
+  {
+   "name": "v1: revision missing",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags_change/1.0.0",
+    "dt": "2026-12-29T06:13:40Z",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision_tags_change.v1",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "wiki_id": "enwiki",
+    "page": {
+     "page_id": 24419,
+     "page_title": "Porto",
+     "namespace_id": 0
+    },
+    "tags": [
+     {
+      "tag_name": "mobile edit",
+      "tag_id": 3
+     },
+     {
+      "tag_name": "mw-reverted",
+      "tag_id": 590,
+      "params": "{\"revertMethod\":3}"
+     }
+    ],
+    "prior_state": {
+     "tags": [
+      {
+       "tag_name": "mobile edit",
+       "tag_id": 3
+      }
+     ]
+    }
+   },
+   "expected": null
+  },
+  {
+   "name": "v1: rev_dt missing",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags_change/1.0.0",
+    "dt": "2026-12-29T06:13:40Z",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision_tags_change.v1",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "wiki_id": "enwiki",
+    "page": {
+     "page_id": 24419,
+     "page_title": "Porto",
+     "namespace_id": 0
+    },
+    "revision": {
+     "rev_id": 1265432199,
+     "rev_parent_id": 1265400000
+    },
+    "tags": [
+     {
+      "tag_name": "mobile edit",
+      "tag_id": 3
+     },
+     {
+      "tag_name": "mw-reverted",
+      "tag_id": 590,
+      "params": "{\"revertMethod\":3}"
+     }
+    ],
+    "prior_state": {
+     "tags": [
+      {
+       "tag_name": "mobile edit",
+       "tag_id": 3
+      }
+     ]
+    }
+   },
+   "expected": null
+  },
+  {
+   "name": "v1: rev_id string",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags_change/1.0.0",
+    "dt": "2026-12-29T06:13:40Z",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision_tags_change.v1",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "wiki_id": "enwiki",
+    "page": {
+     "page_id": 24419,
+     "page_title": "Porto",
+     "namespace_id": 0
+    },
+    "revision": {
+     "rev_id": "1265432199",
+     "rev_dt": "2026-12-29T06:12:38Z",
+     "rev_parent_id": 1265400000
+    },
+    "tags": [
+     {
+      "tag_name": "mobile edit",
+      "tag_id": 3
+     },
+     {
+      "tag_name": "mw-reverted",
+      "tag_id": 590,
+      "params": "{\"revertMethod\":3}"
+     }
+    ],
+    "prior_state": {
+     "tags": [
+      {
+       "tag_name": "mobile edit",
+       "tag_id": 3
+      }
+     ]
+    }
+   },
+   "expected": null
+  },
+  {
+   "name": "v1: wiki_id empty",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags_change/1.0.0",
+    "dt": "2026-12-29T06:13:40Z",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision_tags_change.v1",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "wiki_id": "",
+    "page": {
+     "page_id": 24419,
+     "page_title": "Porto",
+     "namespace_id": 0
+    },
+    "revision": {
+     "rev_id": 1265432199,
+     "rev_dt": "2026-12-29T06:12:38Z",
+     "rev_parent_id": 1265400000
+    },
+    "tags": [
+     {
+      "tag_name": "mobile edit",
+      "tag_id": 3
+     },
+     {
+      "tag_name": "mw-reverted",
+      "tag_id": 590,
+      "params": "{\"revertMethod\":3}"
+     }
+    ],
+    "prior_state": {
+     "tags": [
+      {
+       "tag_name": "mobile edit",
+       "tag_id": 3
+      }
+     ]
+    }
+   },
+   "expected": null
+  },
+  {
+   "name": "v1: page missing",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags_change/1.0.0",
+    "dt": "2026-12-29T06:13:40Z",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision_tags_change.v1",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "wiki_id": "enwiki",
+    "revision": {
+     "rev_id": 1265432199,
+     "rev_dt": "2026-12-29T06:12:38Z",
+     "rev_parent_id": 1265400000
+    },
+    "tags": [
+     {
+      "tag_name": "mobile edit",
+      "tag_id": 3
+     },
+     {
+      "tag_name": "mw-reverted",
+      "tag_id": 590,
+      "params": "{\"revertMethod\":3}"
+     }
+    ],
+    "prior_state": {
+     "tags": [
+      {
+       "tag_name": "mobile edit",
+       "tag_id": 3
+      }
+     ]
+    }
+   },
+   "expected": {
+    "wiki": "enwiki",
+    "rev_id": 1265432199,
+    "rev_ts": 1798524758,
+    "tagged_ts": 1798524820,
+    "title": ""
+   }
+  },
+  {
+   "name": "v1: page not an object",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags_change/1.0.0",
+    "dt": "2026-12-29T06:13:40Z",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision_tags_change.v1",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "wiki_id": "enwiki",
+    "page": "Porto",
+    "revision": {
+     "rev_id": 1265432199,
+     "rev_dt": "2026-12-29T06:12:38Z",
+     "rev_parent_id": 1265400000
+    },
+    "tags": [
+     {
+      "tag_name": "mobile edit",
+      "tag_id": 3
+     },
+     {
+      "tag_name": "mw-reverted",
+      "tag_id": 590,
+      "params": "{\"revertMethod\":3}"
+     }
+    ],
+    "prior_state": {
+     "tags": [
+      {
+       "tag_name": "mobile edit",
+       "tag_id": 3
+      }
+     ]
+    }
+   },
+   "expected": null
+  },
+  {
+   "name": "v1: legacy fields under the v1 schema",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags_change/1.0.0",
+    "dt": "2026-12-29T06:13:40Z",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision_tags_change.v1",
+     "dt": "2026-12-29T06:13:40.011Z"
+    },
+    "tags": [
+     {
+      "tag_name": "mobile edit",
+      "tag_id": 3
+     },
+     {
+      "tag_name": "mw-reverted",
+      "tag_id": 590,
+      "params": "{\"revertMethod\":3}"
+     }
+    ],
+    "prior_state": {
+     "tags": [
+      {
+       "tag_name": "mobile edit",
+       "tag_id": 3
+      }
+     ]
+    },
+    "database": "enwiki",
+    "rev_id": 1265432199,
+    "rev_timestamp": "2026-12-29T06:12:38Z",
+    "page_title": "Porto"
+   },
+   "expected": null
+  },
+  {
+   "name": "v1: tag before the edit",
+   "raw": {
+    "$schema": "/mediawiki/revision/tags_change/1.0.0",
+    "dt": "2026-12-29T06:13:40Z",
+    "meta": {
+     "domain": "en.wikipedia.org",
+     "stream": "mediawiki.revision_tags_change.v1",
+     "dt": "2026-12-29T06:12:00Z"
+    },
+    "wiki_id": "enwiki",
+    "page": {
+     "page_id": 24419,
+     "page_title": "Porto",
+     "namespace_id": 0
+    },
+    "revision": {
+     "rev_id": 1265432199,
+     "rev_dt": "2026-12-29T06:12:38Z",
+     "rev_parent_id": 1265400000
+    },
+    "tags": [
+     {
+      "tag_name": "mobile edit",
+      "tag_id": 3
+     },
+     {
+      "tag_name": "mw-reverted",
+      "tag_id": 590,
+      "params": "{\"revertMethod\":3}"
+     }
+    ],
+    "prior_state": {
+     "tags": [
+      {
+       "tag_name": "mobile edit",
+       "tag_id": 3
+      }
+     ]
+    }
+   },
+   "expected": null
   }
  ]
 }
