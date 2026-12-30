@@ -1,9 +1,15 @@
-2026-12-30 05:36:16,096 stream dropped (Response ended prematurely)
-2026-12-30 05:36:16,096 stream closed; retrying in 1s
-2026-12-30 05:51:17,233 stream dropped (Response ended prematurely)
-2026-12-30 05:51:17,233 stream closed; retrying in 1s
-2026-12-30 06:06:18,889 stream dropped (Response ended prematurely)
-2026-12-30 06:06:18,889 stream closed; retrying in 1s
-2026-12-30 06:16:29,872 stream dropped (Response ended prematurely)
-2026-12-30 06:16:29,872 stream closed; retrying in 1s
-2026-12-30 06:21:15,738 done reverts acknowledged=611 queued=611 skipped=51538 in 3600s
+2026-12-30 13:01:35,895 stream dropped (Response ended prematurely)
+2026-12-30 13:01:35,896 stream closed; retrying in 1s
+2026-12-30 13:08:15,123 stream dropped (Response ended prematurely)
+2026-12-30 13:08:15,123 stream closed; retrying in 1s
+2026-12-30 13:23:16,542 stream dropped (Response ended prematurely)
+2026-12-30 13:23:16,542 stream closed; retrying in 1s
+2026-12-30 13:30:07,036 stream dropped (Response ended prematurely)
+2026-12-30 13:30:07,036 stream closed; retrying in 1s
+2026-12-30 13:34:03,975 stream dropped (Response ended prematurely)
+2026-12-30 13:34:03,975 stream closed; retrying in 1s
+2026-12-30 13:49:00,097 stream dropped (Response ended prematurely)
+2026-12-30 13:49:00,097 stream closed; retrying in 1s
+2026-12-30 13:53:44,689 stream dropped (Response ended prematurely)
+2026-12-30 13:53:44,689 stream closed; retrying in 1s
+2026-12-30 13:55:09,469 done reverts acknowledged=820 queued=820 skipped=83894 in 3600s

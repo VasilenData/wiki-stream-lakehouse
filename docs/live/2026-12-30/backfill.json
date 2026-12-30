@@ -1,56 +1,58 @@
 {
-  "fetched_at": "2026-12-30T06:23:41Z",
-  "seconds": 26.9,
+  "fetched_at": "2026-12-30T13:57:35Z",
+  "seconds": 29.6,
   "user_agent": "wiki-stream-lakehouse/0.3 (https://github.com/VasilenData/wiki-stream-lakehouse)",
   "api_calls": {
     "sitematrix": 1,
-    "revisions": 45,
-    "users": 37
+    "revisions": 54,
+    "users": 42
   },
-  "wikis": 39,
+  "wikis": 47,
   "unknown_wikis": [],
   "bot_definition": "editor currently in the MediaWiki `bot` user group (at fetch time, not at edit time)",
-  "revert_tags": 611,
+  "revert_tags": 820,
   "matched_by": {
-    "stream": 168,
-    "archive": 1,
-    "api": 442,
-    "unresolved": 0
+    "stream": 101,
+    "archive": 8,
+    "api": 710,
+    "unresolved": 1
   },
-  "matched_total": 611,
-  "matched_pct": 100.0,
-  "stream_pct": 27.5,
-  "api_timestamp_agrees": 611,
-  "api_revisions": 611,
+  "matched_total": 819,
+  "matched_pct": 99.9,
+  "stream_pct": 12.3,
+  "api_timestamp_agrees": 819,
+  "api_revisions": 819,
   "editor_types": {
-    "registered": 280,
-    "temporary": 155,
-    "anonymous": 0,
-    "bot": 176,
+    "registered": 568,
+    "temporary": 168,
+    "anonymous": 1,
+    "bot": 82,
     "hidden": 0
   },
   "editor_types_pct": {
-    "registered": 45.8,
-    "temporary": 25.4,
-    "anonymous": 0.0,
-    "bot": 28.8,
+    "registered": 69.4,
+    "temporary": 20.5,
+    "anonymous": 0.1,
+    "bot": 10.0,
     "hidden": 0.0
   },
   "median_hours_to_revert": {
-    "bot": 11.72,
-    "registered": 0.64,
-    "temporary": 0.07
+    "anonymous": 17306.46,
+    "bot": 121.52,
+    "registered": 10.28,
+    "temporary": 3.05
   },
   "within_window_pct": {
-    "bot": 37.5,
-    "registered": 47.1,
-    "temporary": 62.6
+    "anonymous": 0.0,
+    "bot": 8.5,
+    "registered": 33.6,
+    "temporary": 33.3
   },
-  "bulk_revert_editors": 8,
-  "bulk_revert_tags": 168,
-  "bulk_revert_pct": 27.5,
+  "bulk_revert_editors": 11,
+  "bulk_revert_tags": 217,
+  "bulk_revert_pct": 26.5,
   "largest_bulk_revert": {
-    "wiki": "jawiki",
-    "tags": 51
+    "wiki": "enwiki",
+    "tags": 89
   }
 }

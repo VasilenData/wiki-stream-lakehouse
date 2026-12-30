@@ -1,10 +1,10 @@
 {
-  "queued": 611,
-  "acknowledged": 611,
-  "skipped": 51538,
+  "queued": 820,
+  "acknowledged": 820,
+  "skipped": 83894,
   "stream": "reverts",
   "topic": "wiki.reverts",
-  "started_at": 1798608075,
-  "ended_at": 1798611675,
+  "started_at": 1798635309,
+  "ended_at": 1798638909,
   "seconds": 3600.1
 }
