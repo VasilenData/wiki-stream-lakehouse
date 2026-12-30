@@ -80,3 +80,38 @@ def test_succeeds_when_probe_works(tmp_path):
         _stop(tmp_path)
     assert result.returncode == 0
     assert "Kafka is up" in result.stdout
+
+
+def _mirror(root: Path, payload: bytes) -> str:
+    """A local mirror laid out like archive.apache.org/dist/kafka."""
+    target = root / "3.7.1" / "kafka_2.13-3.7.1.tgz"
+    target.parent.mkdir(parents=True)
+    target.write_bytes(payload)
+    return root.as_uri()
+
+
+def test_rejects_a_download_with_the_wrong_checksum(tmp_path):
+    first = _mirror(tmp_path / "m1", b"not the kafka release")
+    second = _mirror(tmp_path / "m2", b"also not the kafka release")
+    install = tmp_path / "install"
+    env = {**os.environ, "KAFKA_MIRRORS": f"{first} {second}"}
+    result = subprocess.run(
+        ["bash", str(SCRIPT), str(install)],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        env=env,
+    )
+    assert result.returncode == 1
+    # Both mirrors are tried, neither file is unpacked, and nothing is left behind.
+    assert result.stderr.count("Checksum mismatch") == 2
+    assert "Could not download Kafka 3.7.1" in result.stderr
+    assert not (install / "kafka_2.13-3.7.1").exists()
+    assert not (install / "kafka.tgz").exists()
+
+
+def test_download_retries_connection_resets():
+    # curl skips exit 35 (connection reset) unless --retry-all-errors is set.
+    text = SCRIPT.read_text()
+    assert "--retry-all-errors" in text
+    assert "SHA512=78e985235d245ba9" in text
