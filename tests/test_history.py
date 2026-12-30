@@ -86,3 +86,13 @@ def test_live_run_script_parses_and_waits_on_producer_pids():
     assert "while pgrep" not in body  # the 2026-12-27 wait loop matched its own shell
     assert body.index("stamp sigkill") < body.index("stamp restart") < body.index('"${JOB[@]}" --once')
     assert "for attempt in 1 2 3" in body  # the API-dependent batch step gets three tries
+
+
+def test_schema_breaks_sum_both_producers_and_stay_blank_for_older_runs():
+    from wikistream.history import _schema_breaks
+
+    clean = {"nonconforming": 0, "unpinned_version": 0}
+    assert _schema_breaks({"edits": {"acknowledged": 5}, "reverts": {"acknowledged": 1}}) is None
+    assert _schema_breaks({"edits": {"schema": clean}, "reverts": {"schema": clean}}) == 0
+    assert _schema_breaks({"edits": {"schema": {"nonconforming": 2, "unpinned_version": 1}},
+                           "reverts": {"schema": {"nonconforming": 0, "unpinned_version": 4}}}) == 7
