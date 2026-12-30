@@ -1,0 +1,65 @@
+{
+  "window": {
+    "from": 1798655880,
+    "to": 1798656540,
+    "edge_seconds": 120,
+    "minutes": 11.0
+  },
+  "reverts": {
+    "legacy": 615,
+    "v1": 615,
+    "matched": 615,
+    "only_legacy": 0,
+    "only_v1": 0
+  },
+  "duplicates": {
+    "legacy": 0,
+    "v1": 0
+  },
+  "same_rev_ts": 615,
+  "same_title": 615,
+  "tagged_ts_v1_minus_legacy_seconds": {
+    "min": 0,
+    "median": 0,
+    "max": 1
+  },
+  "unmatched": [],
+  "schema": {
+    "legacy": {
+      "checked": 21807,
+      "conforming": 21807,
+      "nonconforming": 0,
+      "unpinned_version": 0,
+      "versions": {
+        "/mediawiki/revision/tags-change/1.0.0": 21807
+      },
+      "examples": []
+    },
+    "v1": {
+      "checked": 21799,
+      "conforming": 21799,
+      "nonconforming": 0,
+      "unpinned_version": 0,
+      "versions": {
+        "/mediawiki/revision/tags_change/1.0.0": 21799
+      },
+      "examples": []
+    },
+    "edits": {
+      "checked": 39327,
+      "conforming": 39327,
+      "nonconforming": 0,
+      "unpinned_version": 0,
+      "versions": {
+        "/mediawiki/recentchange/1.0.0": 39327
+      },
+      "examples": []
+    }
+  },
+  "events": {
+    "legacy": 21807,
+    "v1": 21799,
+    "edits": 39327
+  },
+  "passed": true
+}
