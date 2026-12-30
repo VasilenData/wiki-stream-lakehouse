@@ -43,6 +43,11 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements.txt
+      - name: Reuse the checksum-verified Kafka download
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/kafka/kafka_2.13-3.7.1
+          key: kafka_2.13-3.7.1-sha512-78e98523
       - run: bash scripts/start_kafka.sh "$RUNNER_TEMP/kafka"
       - name: End-to-end test (real Kafka and Spark)
         run: KAFKA_BOOTSTRAP=127.0.0.1:9092 PYTHONPATH=src pytest -q tests/test_e2e.py
@@ -59,6 +64,11 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements.txt
+      - name: Reuse the checksum-verified Kafka download
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/kafka-outage/kafka_2.13-3.7.1
+          key: kafka_2.13-3.7.1-sha512-78e98523
       - run: bash scripts/start_kafka.sh "$RUNNER_TEMP/kafka-outage"
       - name: Kill and recover the disposable broker with queued traffic
         env:
