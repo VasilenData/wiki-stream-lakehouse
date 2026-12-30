@@ -1,0 +1,32 @@
+{
+  "repository": "https://schema.wikimedia.org/repositories/primary/jsonschema/",
+  "fetched": "2026-12-30",
+  "note": "Official Wikimedia event schemas, converted from YAML to JSON with their examples dropped. sha256 is of the published YAML file.",
+  "schemas": {
+    "/mediawiki/recentchange/1.0.0": {
+      "file": "mediawiki__recentchange__1.0.0.json",
+      "url": "https://schema.wikimedia.org/repositories/primary/jsonschema/mediawiki/recentchange/1.0.0",
+      "sha256": "01b054789770c91fc2b8ff0dc855e8de0514eca8e6b0d8771080e612f07d0ea6"
+    },
+    "/mediawiki/recentchange/1.0.1": {
+      "file": "mediawiki__recentchange__1.0.1.json",
+      "url": "https://schema.wikimedia.org/repositories/primary/jsonschema/mediawiki/recentchange/1.0.1",
+      "sha256": "137d5c52d6ca8f32a602d3363008af7a4213350767ddf590c75e6aaffe2744f3"
+    },
+    "/mediawiki/revision/tags_change/1.0.0": {
+      "file": "mediawiki__revision__tags_change__1.0.0.json",
+      "url": "https://schema.wikimedia.org/repositories/primary/jsonschema/mediawiki/revision/tags_change/1.0.0",
+      "sha256": "428c850a9f51171faa0e7009a4e6f3f354cc68404fa3fd7acd99b209459a4336"
+    },
+    "/mediawiki/revision/tags-change/1.0.0": {
+      "file": "mediawiki__revision__tags-change__1.0.0.json",
+      "url": "https://schema.wikimedia.org/repositories/primary/jsonschema/mediawiki/revision/tags-change/1.0.0",
+      "sha256": "56ea54bc08bca4ab6605cc1ed08f7d718fda95833bed3d0de247451afd76d6b8"
+    },
+    "/mediawiki/revision/tags-change/1.0.1": {
+      "file": "mediawiki__revision__tags-change__1.0.1.json",
+      "url": "https://schema.wikimedia.org/repositories/primary/jsonschema/mediawiki/revision/tags-change/1.0.1",
+      "sha256": "c3676e1814cb8b87325197c8fe3c938943beb765cef62e0cbe8320b2e2c8cfcd"
+    }
+  }
+}
