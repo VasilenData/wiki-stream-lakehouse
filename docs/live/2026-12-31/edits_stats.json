@@ -1,0 +1,21 @@
+{
+  "queued": 89041,
+  "acknowledged": 89041,
+  "skipped": 866,
+  "schema": {
+    "checked": 89907,
+    "conforming": 89907,
+    "nonconforming": 0,
+    "unpinned_version": 0,
+    "versions": {
+      "/mediawiki/recentchange/1.0.0": 89905,
+      "/mediawiki/recentchange/1.0.1": 2
+    },
+    "examples": []
+  },
+  "stream": "edits",
+  "topic": "wiki.recentchange",
+  "started_at": 1798722733,
+  "ended_at": 1798724533,
+  "seconds": 1800.0
+}

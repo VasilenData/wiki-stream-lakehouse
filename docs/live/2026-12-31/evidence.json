@@ -1,0 +1,149 @@
+{
+  "what": "Live Wikimedia edits joined to later mw-reverted tags by a Spark stream-stream join",
+  "producers": {
+    "edits": {
+      "queued": 89041,
+      "acknowledged": 89041,
+      "skipped": 866,
+      "schema": {
+        "checked": 89907,
+        "conforming": 89907,
+        "nonconforming": 0,
+        "unpinned_version": 0,
+        "versions": {
+          "/mediawiki/recentchange/1.0.0": 89905,
+          "/mediawiki/recentchange/1.0.1": 2
+        },
+        "examples": []
+      },
+      "stream": "edits",
+      "topic": "wiki.recentchange",
+      "started_at": 1798722733,
+      "ended_at": 1798724533,
+      "seconds": 1800.0
+    },
+    "reverts": {
+      "queued": 862,
+      "acknowledged": 862,
+      "skipped": 73847,
+      "schema": {
+        "checked": 74709,
+        "conforming": 74709,
+        "nonconforming": 0,
+        "unpinned_version": 0,
+        "versions": {
+          "/mediawiki/revision/tags_change/1.0.0": 74709
+        },
+        "examples": []
+      },
+      "stream": "reverts",
+      "topic": "wiki.reverts",
+      "started_at": 1798722733,
+      "ended_at": 1798726333,
+      "seconds": 3600.0
+    }
+  },
+  "timeline_utc": {
+    "start": "2026-12-31T13:11:12Z",
+    "producers": "2026-12-31T13:12:12Z",
+    "sigkill": "2026-12-31T13:32:12Z",
+    "restart": "2026-12-31T13:32:57Z",
+    "producers_done": "2026-12-31T14:12:13Z",
+    "drain": "2026-12-31T14:14:33Z",
+    "done": "2026-12-31T14:14:37Z"
+  },
+  "window_fully_observed": true,
+  "kafka_reconciliation": {
+    "wiki.recentchange": {
+      "producer_acknowledged": 89041,
+      "archived_rows": 89041,
+      "archived_distinct_offsets": 89041
+    },
+    "wiki.reverts": {
+      "producer_acknowledged": 862,
+      "archived_rows": 862,
+      "archived_distinct_offsets": 862
+    }
+  },
+  "archive_exact": true,
+  "stages": {
+    "bronze_edits": 89038,
+    "raw_edits_after_dedup": 89041,
+    "bronze_reverts": 862,
+    "raw_reverts_after_dedup": 862,
+    "dead_letters": 0,
+    "joined_duplicate_rows": 0
+  },
+  "figures": {
+    "window_seconds": 1800,
+    "streaming_rows": 147,
+    "batch_rows": 147,
+    "streaming_equals_batch": true,
+    "only_in_streaming": [],
+    "only_in_batch": [],
+    "revert_events": 862,
+    "revert_events_with_edit_seen": 155,
+    "revert_events_with_edit_seen_beyond_window": 8,
+    "lag_seconds_all_reverts": {
+      "p50": 11477,
+      "p90": 4302348,
+      "p99": 246258213
+    },
+    "share_of_all_reverts_within": {
+      "120": 0.1856,
+      "600": 0.29,
+      "1800": 0.3712,
+      "3600": 0.4084,
+      "86400": 0.6323
+    },
+    "lag_seconds_joined": {
+      "p50": 155,
+      "p90": 1260
+    },
+    "edits_with_revision": 46364,
+    "reverted_within_window": 147,
+    "reverted_share": 0.00317,
+    "bot": {
+      "edits": 18784,
+      "reverted": 41,
+      "share": 0.00218
+    },
+    "human": {
+      "edits": 27580,
+      "reverted": 106,
+      "share": 0.00384
+    },
+    "by_wiki": [
+      {
+        "wiki": "commonswiki",
+        "edits": 14360,
+        "reverted": 5,
+        "share": 0.00035
+      },
+      {
+        "wiki": "wikidatawiki",
+        "edits": 13704,
+        "reverted": 10,
+        "share": 0.00073
+      },
+      {
+        "wiki": "enwiki",
+        "edits": 2341,
+        "reverted": 57,
+        "share": 0.02435
+      },
+      {
+        "wiki": "kowikisource",
+        "edits": 2248,
+        "reverted": 0,
+        "share": 0.0
+      },
+      {
+        "wiki": "kaawiki",
+        "edits": 2194,
+        "reverted": 0,
+        "share": 0.0
+      }
+    ]
+  }
+}

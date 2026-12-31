@@ -1,0 +1,40 @@
+{
+  "families": {
+    "mediawiki/recentchange": {
+      "pinned": [
+        "1.0.0",
+        "1.0.1"
+      ],
+      "published": [
+        "1.0.0",
+        "1.0.1"
+      ],
+      "new_versions": [],
+      "deprecated": false
+    },
+    "mediawiki/revision/tags-change": {
+      "pinned": [
+        "1.0.0",
+        "1.0.1"
+      ],
+      "published": [
+        "1.0.0",
+        "1.0.1"
+      ],
+      "new_versions": [],
+      "deprecated": true
+    },
+    "mediawiki/revision/tags_change": {
+      "pinned": [
+        "1.0.0"
+      ],
+      "published": [
+        "1.0.0"
+      ],
+      "new_versions": [],
+      "deprecated": false
+    }
+  },
+  "changed_files": [],
+  "drift": false
+}

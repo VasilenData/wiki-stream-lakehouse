@@ -2,3 +2,4 @@ date,evidence,run_url,capture_minutes,edits,revert_tags,archive_exact,streaming_
 2026-12-27,docs/evidence/revert-join-2026-12-27,,60,141619,1427,true,true,true,true,0,0,356,54099,340,0.63,23641,16,0.07,99.9,356,23,1046,2,33.0,0.14,1.39,80.51,
 2026-12-29,docs/live/2026-12-29,https://github.com/VasilenData/wiki-stream-lakehouse/actions/runs/52418034965,30,70077,895,true,true,true,true,0,0,144,27473,138,0.50,15182,6,0.04,100.0,144,1,750,0,15.9,7.38,15.34,78.61,
 2026-12-30,docs/live/2026-12-30,https://github.com/VasilenData/wiki-stream-lakehouse/actions/runs/52754052119,30,96035,820,true,true,true,true,0,0,101,32440,96,0.30,23948,5,0.02,99.9,101,8,710,1,10.0,3.05,10.28,121.52,
+2026-12-31,docs/live/2026-12-31,https://github.com/VasilenData/wiki-stream-lakehouse/actions/runs/52970522733,30,89041,862,true,true,true,true,0,0,147,27580,106,0.38,18784,41,0.22,100.0,147,8,707,0,26.6,1.09,3.07,30.15,0
