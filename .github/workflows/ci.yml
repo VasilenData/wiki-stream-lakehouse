@@ -17,6 +17,8 @@ jobs:
         run: node --version && node --test web/revertjoin.test.mjs
       - run: PYTHONPATH=src python -m wikistream.revert_report verify docs/evidence/revert-join-2026-12-27 && PYTHONPATH=src python -m wikistream.backfill verify docs/evidence/revert-join-2026-12-27
       - run: PYTHONPATH=src python -m wikistream.history verify docs/live/history.csv
+      - name: Iceberg live run evidence (1 January 2027)
+        run: PYTHONPATH=src python -m wikistream.revert_report verify docs/evidence/iceberg-2027-01-01 && PYTHONPATH=src python -m wikistream.backfill verify docs/evidence/iceberg-2027-01-01
   terraform:
     runs-on: ubuntu-latest
     steps:
