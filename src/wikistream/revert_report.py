@@ -105,18 +105,19 @@ def _write_csv(path: Path, header: list[str], rows) -> None:
 def build(a: argparse.Namespace) -> dict:
     import duckdb
 
-    from .files import committed_files
+    from .lake import register
 
     con = duckdb.connect()
-    con.read_parquet(committed_files(f"{a.lake}/raw_kafka")).create_view("raw")
-    con.read_parquet(committed_files(f"{a.lake}/reverted_edits")).create_view("joined")
-    con.read_parquet(committed_files(f"{a.lake}/bronze_events"), hive_partitioning=True).create_view("bronze")
-    con.read_parquet(committed_files(f"{a.lake}/bronze_reverts"), hive_partitioning=True).create_view("bronze_r")
-    con.read_parquet(committed_files(f"{a.lake}/dead_letters")).create_view("dead")
+    # Parquet: only files in Spark's commit log. Iceberg: the current snapshot, read by pyiceberg.
+    fmt = getattr(a, "lake_format", "parquet")
+    for name, view in (("raw_kafka", "raw"), ("reverted_edits", "joined"), ("bronze_events", "bronze"),
+                       ("bronze_reverts", "bronze_r"), ("dead_letters", "dead")):
+        register(con, a.lake, name, view, fmt)
     raw_counts = {t: {"rows": n, "distinct_offsets": d} for t, n, d in con.execute(
         'select topic, count(*), count(distinct (partition, "offset")) from raw group by 1').fetchall()}
     # Parse the raw archive here, independently of Spark's from_json, then deduplicate the way the
     # job does: edits on (wiki, id), reverts on (wiki, rev_id), keeping the first offset seen.
+    # Invalid JSON is skipped, as the job sends it to dead letters (json_extract would raise on it).
     con.execute(f"""create view raw_edits as select * from (
         select json_extract_string(v, '$.wiki') wiki, try_cast(json_extract(v, '$.id') as bigint) id,
                try_cast(json_extract(v, '$.rev_id') as bigint) rev_id,
@@ -124,7 +125,8 @@ def build(a: argparse.Namespace) -> dict:
                try_cast(json_extract(v, '$.bot') as boolean) bot,
                row_number() over (partition by json_extract_string(v, '$.wiki'), json_extract(v, '$.id')
                                   order by "timestamp", partition, "offset") rn
-        from (select decode(value) v, "timestamp", partition, "offset" from raw where topic = '{TOPIC}'))
+        from (select decode(value) v, "timestamp", partition, "offset" from raw
+              where topic = '{TOPIC}' and json_valid(decode(value))))
         where rn = 1 and wiki is not null and id is not null and event_ts is not null""")
     con.execute(f"""create view raw_reverts as select * from (
         select json_extract_string(v, '$.wiki') wiki, try_cast(json_extract(v, '$.rev_id') as bigint) rev_id,
@@ -133,7 +135,7 @@ def build(a: argparse.Namespace) -> dict:
                row_number() over (partition by json_extract_string(v, '$.wiki'), json_extract(v, '$.rev_id')
                                   order by "timestamp", partition, "offset") rn
         from (select decode(value) v, "timestamp", partition, "offset" from raw
-              where topic = '{REVERTS_TOPIC}'))
+              where topic = '{REVERTS_TOPIC}' and json_valid(decode(value))))
         where rn = 1 and wiki is not null and rev_id is not null and rev_ts is not null and tagged_ts is not null""")
     reverts_rows = con.execute("select wiki, rev_id, rev_ts, tagged_ts from raw_reverts order by 1, 2").fetchall()
     cand_rows = con.execute("""select e.wiki, e.rev_id, e.event_ts, e.bot from raw_edits e
@@ -172,6 +174,7 @@ def build(a: argparse.Namespace) -> dict:
         for name, topic in (("edits", TOPIC), ("reverts", REVERTS_TOPIC))}
     evidence = {
         "what": "Live Wikimedia edits joined to later mw-reverted tags by a Spark stream-stream join",
+        "lake_format": fmt,
         "producers": producers,
         "timeline_utc": {k: v.split()[0] for k, v in timeline.items()},
         "window_fully_observed": producers["reverts"]["ended_at"]
@@ -222,6 +225,8 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build")
     b.add_argument("--lake", required=True)
+    b.add_argument("--lake-format", choices=("parquet", "iceberg"), default="parquet",
+                   help="Parquet folders (Spark commit log) or the Iceberg warehouse from --sink iceberg")
     b.add_argument("--edits-stats", required=True)
     b.add_argument("--reverts-stats", required=True)
     b.add_argument("--timeline", required=True)
