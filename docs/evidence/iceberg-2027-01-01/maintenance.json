@@ -1,0 +1,126 @@
+{
+  "tables": {
+    "raw_kafka": {
+      "before": {
+        "rows": 62192,
+        "digest": "7fa92ab45cd290cfc159e1e789097e70",
+        "snapshots": 193,
+        "data_files": 570,
+        "files_on_disk": 570
+      },
+      "after": {
+        "rows": 62192,
+        "digest": "7fa92ab45cd290cfc159e1e789097e70",
+        "snapshots": 1,
+        "data_files": 1,
+        "files_on_disk": 1
+      },
+      "rewritten_files": 570,
+      "added_files": 1,
+      "deleted_data_files": 570,
+      "content_unchanged": true
+    },
+    "bronze_events": {
+      "before": {
+        "rows": 61520,
+        "digest": "0293c1ac7f0cd7f6879142573a94e25d",
+        "snapshots": 104,
+        "data_files": 103,
+        "files_on_disk": 103
+      },
+      "after": {
+        "rows": 61520,
+        "digest": "0293c1ac7f0cd7f6879142573a94e25d",
+        "snapshots": 1,
+        "data_files": 1,
+        "files_on_disk": 1
+      },
+      "rewritten_files": 103,
+      "added_files": 1,
+      "deleted_data_files": 103,
+      "content_unchanged": true
+    },
+    "bronze_reverts": {
+      "before": {
+        "rows": 669,
+        "digest": "0d0ddd08f58d3fe204d50dfeb3485a27",
+        "snapshots": 212,
+        "data_files": 173,
+        "files_on_disk": 173
+      },
+      "after": {
+        "rows": 669,
+        "digest": "0d0ddd08f58d3fe204d50dfeb3485a27",
+        "snapshots": 1,
+        "data_files": 1,
+        "files_on_disk": 1
+      },
+      "rewritten_files": 173,
+      "added_files": 1,
+      "deleted_data_files": 173,
+      "content_unchanged": true
+    },
+    "reverted_edits": {
+      "before": {
+        "rows": 128,
+        "digest": "797a59d12fd648e9bcf77cb06db5381e",
+        "snapshots": 194,
+        "data_files": 113,
+        "files_on_disk": 113
+      },
+      "after": {
+        "rows": 128,
+        "digest": "797a59d12fd648e9bcf77cb06db5381e",
+        "snapshots": 1,
+        "data_files": 1,
+        "files_on_disk": 1
+      },
+      "rewritten_files": 113,
+      "added_files": 1,
+      "deleted_data_files": 113,
+      "content_unchanged": true
+    },
+    "silver_wiki_minute": {
+      "before": {
+        "rows": 1513,
+        "digest": "c9421b0ee0be8e9253e1bea15e7f06dc",
+        "snapshots": 104,
+        "data_files": 108,
+        "files_on_disk": 108
+      },
+      "after": {
+        "rows": 1513,
+        "digest": "c9421b0ee0be8e9253e1bea15e7f06dc",
+        "snapshots": 1,
+        "data_files": 1,
+        "files_on_disk": 1
+      },
+      "rewritten_files": 108,
+      "added_files": 1,
+      "deleted_data_files": 108,
+      "content_unchanged": true
+    },
+    "dead_letters": {
+      "before": {
+        "rows": 0,
+        "digest": "",
+        "snapshots": 193,
+        "data_files": 0,
+        "files_on_disk": 0
+      },
+      "after": {
+        "rows": 0,
+        "digest": "",
+        "snapshots": 1,
+        "data_files": 0,
+        "files_on_disk": 0
+      },
+      "rewritten_files": 0,
+      "added_files": 0,
+      "deleted_data_files": 0,
+      "content_unchanged": true
+    }
+  },
+  "retain_last": 1,
+  "all_content_unchanged": true
+}
