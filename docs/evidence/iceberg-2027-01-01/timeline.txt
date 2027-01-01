@@ -1,0 +1,7 @@
+producers 2027-01-01T05:46:24Z
+start 2027-01-01T05:50:15Z
+sigkill 2027-01-01T06:05:15Z pgid=27213
+restart 2027-01-01T06:06:00Z
+producers_done 2027-01-01T06:46:31Z
+drain 2027-01-01T06:48:51Z
+done 2027-01-01T06:48:59Z rc=0
