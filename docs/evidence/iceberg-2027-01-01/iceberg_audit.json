@@ -1,0 +1,117 @@
+{
+  "reader": "pyiceberg (no Spark)",
+  "as_of": "2027-01-01T06:05:15Z",
+  "tables": {
+    "raw_kafka": {
+      "rows": 62192,
+      "distinct_keys": 62192,
+      "duplicate_rows": 0,
+      "snapshots": 193,
+      "data_files": 570,
+      "digest": "7fa92ab45cd290cfc159e1e789097e70",
+      "streaming_commits": 193,
+      "queries": 1,
+      "epochs_committed_twice": [],
+      "other_snapshots": 0,
+      "time_travel": {
+        "snapshot_id": 8138741321239632776,
+        "committed_at": "2027-01-01T06:05:01Z",
+        "rows_then": 39666,
+        "rows_then_missing_now": 0
+      }
+    },
+    "bronze_events": {
+      "rows": 61520,
+      "distinct_keys": 61520,
+      "duplicate_rows": 0,
+      "snapshots": 104,
+      "data_files": 103,
+      "digest": "0293c1ac7f0cd7f6879142573a94e25d",
+      "streaming_commits": 104,
+      "queries": 1,
+      "epochs_committed_twice": [],
+      "other_snapshots": 0,
+      "time_travel": {
+        "snapshot_id": 3228523060281864793,
+        "committed_at": "2027-01-01T06:05:03Z",
+        "rows_then": 39438,
+        "rows_then_missing_now": 0
+      }
+    },
+    "bronze_reverts": {
+      "rows": 669,
+      "distinct_keys": 669,
+      "duplicate_rows": 0,
+      "snapshots": 212,
+      "data_files": 173,
+      "digest": "0d0ddd08f58d3fe204d50dfeb3485a27",
+      "streaming_commits": 212,
+      "queries": 1,
+      "epochs_committed_twice": [],
+      "other_snapshots": 0,
+      "time_travel": {
+        "snapshot_id": 2466131824726128462,
+        "committed_at": "2027-01-01T06:05:02Z",
+        "rows_then": 225,
+        "rows_then_missing_now": 0
+      }
+    },
+    "reverted_edits": {
+      "rows": 128,
+      "distinct_keys": 128,
+      "duplicate_rows": 0,
+      "snapshots": 194,
+      "data_files": 113,
+      "digest": "797a59d12fd648e9bcf77cb06db5381e",
+      "streaming_commits": 194,
+      "queries": 1,
+      "epochs_committed_twice": [],
+      "other_snapshots": 0,
+      "time_travel": {
+        "snapshot_id": 4467745881923967248,
+        "committed_at": "2027-01-01T06:05:05Z",
+        "rows_then": 58,
+        "rows_then_missing_now": 0
+      }
+    },
+    "silver_wiki_minute": {
+      "rows": 1513,
+      "distinct_keys": 1513,
+      "duplicate_rows": 0,
+      "snapshots": 104,
+      "data_files": 108,
+      "digest": "c9421b0ee0be8e9253e1bea15e7f06dc",
+      "streaming_commits": 104,
+      "queries": 1,
+      "epochs_committed_twice": [],
+      "other_snapshots": 0,
+      "time_travel": {
+        "snapshot_id": 4183849041755219212,
+        "committed_at": "2027-01-01T06:05:04Z",
+        "rows_then": 852,
+        "rows_then_missing_now": 0
+      }
+    },
+    "dead_letters": {
+      "rows": 0,
+      "distinct_keys": 0,
+      "duplicate_rows": 0,
+      "snapshots": 193,
+      "data_files": 0,
+      "digest": "",
+      "streaming_commits": 193,
+      "queries": 1,
+      "epochs_committed_twice": [],
+      "other_snapshots": 0,
+      "time_travel": {
+        "snapshot_id": 1974819170921494834,
+        "committed_at": "2027-01-01T06:05:02Z",
+        "rows_then": 0,
+        "rows_then_missing_now": 0
+      }
+    }
+  },
+  "no_duplicate_rows": true,
+  "no_epoch_committed_twice": true,
+  "history_append_only": true
+}
