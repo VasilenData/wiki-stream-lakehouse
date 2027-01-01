@@ -1,0 +1,188 @@
+{
+  "what": "Reprocess a captured hour of live Wikipedia edits and revert tags from Kafka at full speed",
+  "kafka_records": {
+    "wiki.recentchange": 61523,
+    "wiki.reverts": 669
+  },
+  "captured_seconds": 3600,
+  "reference_joined_rows": 128,
+  "machine": {
+    "spark_master": "local[2]",
+    "cpus_on_host": 17
+  },
+  "timing_note": "seconds: wall clock for the whole job process, including Spark start-up. processing_seconds: first offset log to last commit across all queries, from checkpoint file times.",
+  "summary": [
+    {
+      "max_offsets": 5000,
+      "median_seconds": 36.0,
+      "min_seconds": 36.0,
+      "max_seconds": 41.1,
+      "median_processing_seconds": 30.9,
+      "records_per_second": 1728,
+      "records_per_second_processing": 2013,
+      "times_real_time": 100.0
+    },
+    {
+      "max_offsets": 20000,
+      "median_seconds": 25.1,
+      "min_seconds": 24.1,
+      "max_seconds": 25.4,
+      "median_processing_seconds": 19.6,
+      "records_per_second": 2478,
+      "records_per_second_processing": 3173,
+      "times_real_time": 143.4
+    },
+    {
+      "max_offsets": 100000,
+      "median_seconds": 20.4,
+      "min_seconds": 20.4,
+      "max_seconds": 21.0,
+      "median_processing_seconds": 15.3,
+      "records_per_second": 3049,
+      "records_per_second_processing": 4065,
+      "times_real_time": 176.5
+    }
+  ],
+  "runs": [
+    {
+      "max_offsets": 5000,
+      "seconds": 41.1,
+      "processing_seconds": 32.6,
+      "raw_batches": 13,
+      "stages": {
+        "raw_kafka": 62192,
+        "bronze_events": 61520,
+        "bronze_reverts": 669,
+        "dead_letters": 0
+      },
+      "same_joined_rows_as_reference": true,
+      "archive_complete": true
+    },
+    {
+      "max_offsets": 5000,
+      "seconds": 36.0,
+      "processing_seconds": 30.9,
+      "raw_batches": 13,
+      "stages": {
+        "raw_kafka": 62192,
+        "bronze_events": 61520,
+        "bronze_reverts": 669,
+        "dead_letters": 0
+      },
+      "same_joined_rows_as_reference": true,
+      "archive_complete": true
+    },
+    {
+      "max_offsets": 5000,
+      "seconds": 36.0,
+      "processing_seconds": 30.5,
+      "raw_batches": 13,
+      "stages": {
+        "raw_kafka": 62192,
+        "bronze_events": 61520,
+        "bronze_reverts": 669,
+        "dead_letters": 0
+      },
+      "same_joined_rows_as_reference": true,
+      "archive_complete": true
+    },
+    {
+      "max_offsets": 20000,
+      "seconds": 25.1,
+      "processing_seconds": 19.6,
+      "raw_batches": 4,
+      "stages": {
+        "raw_kafka": 62192,
+        "bronze_events": 61523,
+        "bronze_reverts": 669,
+        "dead_letters": 0
+      },
+      "same_joined_rows_as_reference": true,
+      "archive_complete": true
+    },
+    {
+      "max_offsets": 20000,
+      "seconds": 25.4,
+      "processing_seconds": 19.6,
+      "raw_batches": 4,
+      "stages": {
+        "raw_kafka": 62192,
+        "bronze_events": 61523,
+        "bronze_reverts": 669,
+        "dead_letters": 0
+      },
+      "same_joined_rows_as_reference": true,
+      "archive_complete": true
+    },
+    {
+      "max_offsets": 20000,
+      "seconds": 24.1,
+      "processing_seconds": 19.1,
+      "raw_batches": 4,
+      "stages": {
+        "raw_kafka": 62192,
+        "bronze_events": 61523,
+        "bronze_reverts": 669,
+        "dead_letters": 0
+      },
+      "same_joined_rows_as_reference": true,
+      "archive_complete": true
+    },
+    {
+      "max_offsets": 100000,
+      "seconds": 21.0,
+      "processing_seconds": 15.3,
+      "raw_batches": 1,
+      "stages": {
+        "raw_kafka": 62192,
+        "bronze_events": 61523,
+        "bronze_reverts": 669,
+        "dead_letters": 0
+      },
+      "same_joined_rows_as_reference": true,
+      "archive_complete": true
+    },
+    {
+      "max_offsets": 100000,
+      "seconds": 20.4,
+      "processing_seconds": 15.3,
+      "raw_batches": 1,
+      "stages": {
+        "raw_kafka": 62192,
+        "bronze_events": 61523,
+        "bronze_reverts": 669,
+        "dead_letters": 0
+      },
+      "same_joined_rows_as_reference": true,
+      "archive_complete": true
+    },
+    {
+      "max_offsets": 100000,
+      "seconds": 20.4,
+      "processing_seconds": 15.0,
+      "raw_batches": 1,
+      "stages": {
+        "raw_kafka": 62192,
+        "bronze_events": 61523,
+        "bronze_reverts": 669,
+        "dead_letters": 0
+      },
+      "same_joined_rows_as_reference": true,
+      "archive_complete": true
+    }
+  ],
+  "killed_run": {
+    "max_offsets": 5000,
+    "killed_in_batch": 3,
+    "seconds_including_restart": 44.4,
+    "stages": {
+      "raw_kafka": 62192,
+      "bronze_events": 61520,
+      "bronze_reverts": 669,
+      "dead_letters": 0
+    },
+    "same_joined_rows_as_reference": true,
+    "archive_complete": true
+  },
+  "all_match_reference": true
+}
