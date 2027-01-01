@@ -11,6 +11,11 @@ Design choices (see README):
 * With --join-reverts, a second topic carries edits that MediaWiki later tagged mw-reverted.
   A stream-stream join matches each revert to the edit it undid, within --revert-window of
   the edit. Both sides are watermarked, so join state is bounded by the window, not by luck.
+* With --sink iceberg, every output is an Apache Iceberg table (local Hadoop catalog under --out)
+  instead of a Parquet folder. Each micro-batch is one atomic Iceberg commit tagged with the query
+  id and batch (epoch) id; after a crash, Iceberg skips a batch it already committed, so a restart
+  from the checkpoint adds no duplicate rows. Any Iceberg reader can query the tables; no Spark
+  metadata log is needed (wikistream.lake reads them back with pyiceberg).
 """
 from __future__ import annotations
 
@@ -36,18 +41,40 @@ REVERT_SCHEMA = StructType([
 ])
 WINDOW = re.compile(r"[1-9][0-9]{0,4} (second|minute|hour)s?")
 KAFKA_PKG = "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3"
+ICEBERG_PKG = "org.apache.iceberg:iceberg-spark-runtime-3.5_2.12:1.10.1"
+CATALOG, NAMESPACE = "lake", "wiki"
 
 
-def build_spark(master: str = "local[2]") -> SparkSession:
-    return (SparkSession.builder.master(master).appName("wikistream")
-            .config("spark.jars.packages", KAFKA_PKG)
-            .config("spark.sql.shuffle.partitions", "4")
-            .config("spark.sql.session.timeZone", "UTC")
-            .config("spark.ui.enabled", "false").getOrCreate())
+def build_spark(master: str = "local[2]", warehouse: str | None = None) -> SparkSession:
+    """A local session. With a warehouse, also an Iceberg catalog named `lake` stored in that folder."""
+    b = (SparkSession.builder.master(master).appName("wikistream")
+         .config("spark.sql.shuffle.partitions", "4")
+         .config("spark.sql.session.timeZone", "UTC")
+         .config("spark.ui.enabled", "false"))
+    if warehouse is None:
+        return b.config("spark.jars.packages", KAFKA_PKG).getOrCreate()
+    return (b.config("spark.jars.packages", f"{KAFKA_PKG},{ICEBERG_PKG}")
+            .config("spark.sql.extensions", "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions")
+            .config(f"spark.sql.catalog.{CATALOG}", "org.apache.iceberg.spark.SparkCatalog")
+            .config(f"spark.sql.catalog.{CATALOG}.type", "hadoop")
+            .config(f"spark.sql.catalog.{CATALOG}.warehouse", os.path.abspath(warehouse))
+            .getOrCreate())
+
+
+def ensure_iceberg_table(spark: SparkSession, name: str, schema: StructType, partition: str | None) -> str:
+    """Create `lake.wiki.<name>` (format v2) from the stream's schema unless it exists; return its full name."""
+    table = f"{CATALOG}.{NAMESPACE}.{name}"
+    columns = ", ".join(f"`{f.name}` {f.dataType.simpleString()}" for f in schema.fields)
+    spark.sql(f"CREATE NAMESPACE IF NOT EXISTS {CATALOG}.{NAMESPACE}")
+    spark.sql(f"CREATE TABLE IF NOT EXISTS {table} ({columns}) USING iceberg"
+              + (f" PARTITIONED BY (`{partition}`)" if partition else "")
+              + " TBLPROPERTIES ('format-version'='2')")
+    return table
 
 
 def run(a: argparse.Namespace) -> None:
-    spark = build_spark()
+    iceberg = a.sink == "iceberg"
+    spark = build_spark(warehouse=a.out if iceberg else None)
     spark.sparkContext.setLogLevel("WARN")
     def kafka(topics: str):
         return (spark.readStream.format("kafka")
@@ -75,11 +102,16 @@ def run(a: argparse.Namespace) -> None:
     out = a.out
 
     def sink(df, name, partition=None, mode="append"):
-        w = df.writeStream.format("parquet").outputMode(mode).option("path", f"{out}/{name}") \
-              .option("checkpointLocation", f"{a.checkpoint}/{name}").queryName(name)
+        w = df.writeStream.outputMode(mode).option("checkpointLocation", f"{a.checkpoint}/{name}") \
+              .queryName(name).trigger(**trig)
+        if iceberg:
+            # fanout: a micro-batch may hold rows for several partitions in any order.
+            table = ensure_iceberg_table(spark, name, df.schema, partition)
+            return w.format("iceberg").option("fanout-enabled", "true").toTable(table)
+        w = w.format("parquet").option("path", f"{out}/{name}")
         if partition:
             w = w.partitionBy(partition)
-        return w.trigger(**trig).start()
+        return w.start()
 
     archived = kafka(f"{a.topic},{a.reverts_topic}") if a.join_reverts else raw
     archive = sink(archived.select("topic", "partition", "offset", "timestamp", "key", "value"), "raw_kafka")
@@ -136,7 +168,10 @@ def main() -> None:
     ap.add_argument("--join-reverts", action="store_true", help="also read reverts and join them to edits")
     ap.add_argument("--revert-window", default="30 minutes",
                     help="a revert counts only if tagged within this long after the edit")
-    ap.add_argument("--out", default=os.getenv("LAKE_PATH", "lake"))
+    ap.add_argument("--out", default=os.getenv("LAKE_PATH", "lake"),
+                    help="Parquet folders, or the Iceberg warehouse with --sink iceberg")
+    ap.add_argument("--sink", choices=("parquet", "iceberg"), default="parquet",
+                    help="write Parquet folders (default) or Apache Iceberg tables")
     ap.add_argument("--checkpoint", default=os.getenv("CHECKPOINT_PATH", "checkpoints"))
     ap.add_argument("--watermark", default="2 minutes", help="how late an event may arrive and still count")
     ap.add_argument("--trigger", default="15 seconds")
