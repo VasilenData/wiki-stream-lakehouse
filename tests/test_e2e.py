@@ -192,3 +192,92 @@ def test_reverts_join_end_to_end(tmp_path):
         assert con.execute("select count(*) from dead where source_topic = 'wiki.reverts'").fetchone()[0] == 1
         by_topic = dict(con.execute('select topic, count(*) from raw_kafka group by 1').fetchall())
         assert by_topic == {TOPIC: len(edits), REVERTS_TOPIC: len(reverts)}
+
+
+@pytest.mark.skipif(os.name != 'posix', reason='CI uses POSIX process-group SIGKILL, including the Spark JVM')
+def test_iceberg_sink_survives_sigkill_and_matches_parquet(tmp_path):
+    """Spark writes Iceberg tables. A SIGKILL during a micro-batch and a restart add no duplicate rows;
+    pyiceberg (no Spark) reads the same answers the Parquet sink gives; compaction changes no content."""
+    pytest.importorskip('pyiceberg')
+    from confluent_kafka import Producer
+    from confluent_kafka.admin import AdminClient, NewTopic
+    from wikistream.lake import audit, read_table
+    from wikistream.schema import encode
+    from wikistream.synthetic import BASE, make, revert_scenario
+
+    # Own topics, so this test never touches the default ones.
+    topics = ('it.iceberg.edits', 'it.iceberg.reverts')
+    admin = AdminClient({'bootstrap.servers': BOOT})
+    stale = [t for t in topics if t in admin.list_topics(timeout=10).topics]
+    if stale:
+        for future in admin.delete_topics(stale).values():
+            future.result()
+        time.sleep(3)
+    for future in admin.create_topics([NewTopic(t, 1, 1) for t in topics]).values():
+        future.result()
+    edits, reverts, expected = revert_scenario()
+    # 600 more edits within two minutes of each other, so the batch size never makes one late.
+    extra = [encode(make(3000 + i, 'enwiki', BASE + 40 + i % 60, rev_id=50_000 + i)) for i in range(600)]
+    producer = Producer({'bootstrap.servers': BOOT})
+    for topic, batch in ((topics[0], edits + extra), (topics[1], reverts)):
+        for key, value in batch:
+            producer.produce(topic, key=key, value=value)
+    assert producer.flush(30) == 0
+
+    warehouse, checkpoint = tmp_path / 'warehouse', tmp_path / 'ck'
+    base = [sys.executable, '-m', 'wikistream.job', '--bootstrap', BOOT, '--join-reverts',
+            '--topic', topics[0], '--reverts-topic', topics[1]]
+    iceberg = [*base, '--sink', 'iceberg', '--out', str(warehouse), '--checkpoint', str(checkpoint)]
+    log_path = tmp_path / 'killed-driver.log'
+    with log_path.open('w', encoding='utf-8') as log:
+        process = subprocess.Popen([*iceberg, '--max-offsets', '100', '--trigger', '1 second'], stdout=log,
+                                   stderr=subprocess.STDOUT, start_new_session=True)
+        batch, deadline = 1, time.monotonic() + 300
+        try:
+            while time.monotonic() < deadline:
+                assert process.poll() is None, log_path.read_text(encoding='utf-8')[-8000:]
+                offsets = checkpoint / 'raw_kafka/offsets' / str(batch)
+                commit = checkpoint / 'raw_kafka/commits' / str(batch)
+                if offsets.exists() and not commit.exists():
+                    os.killpg(process.pid, signal.SIGKILL)  # batch `batch` is in flight
+                    break
+                if commit.exists():
+                    batch += 1
+                time.sleep(0.01)
+            else:
+                pytest.fail('Never observed an in-flight raw batch')
+        finally:
+            if process.poll() is None:
+                os.killpg(process.pid, signal.SIGKILL)
+            process.wait(timeout=30)
+    subprocess.run([*iceberg, '--once'], check=True, timeout=600)  # restart from the same checkpoint
+    lake = tmp_path / 'lake'
+    subprocess.run([*base, '--once', '--out', str(lake), '--checkpoint', str(tmp_path / 'ck-parquet')],
+                   check=True, timeout=600)
+
+    report = audit(warehouse)
+    assert report['no_duplicate_rows'] and report['no_epoch_committed_twice'], report
+    assert report['tables']['raw_kafka']['rows'] == len(edits) + len(extra) + len(reverts)
+    joined = read_table(warehouse, 'reverted_edits').to_pylist()
+    assert {(r['wiki'], r['rev_id']): r['seconds_to_revert'] for r in joined} == expected
+    with duckdb.connect() as con:
+        checks = {'raw_kafka': 'topic, partition, "offset"', 'bronze_events': 'wiki, id',
+                  'bronze_reverts': 'wiki, rev_id', 'reverted_edits': 'wiki, rev_id, seconds_to_revert',
+                  'silver_wiki_minute': 'window_start, wiki, edits, bot_edits'}
+        for name, cols in checks.items():
+            con.register('ice', read_table(warehouse, name))
+            parquet = committed_files(lake / name)
+            con.read_parquet(parquet, hive_partitioning=name.startswith('bronze_')).create_view('pq')
+            assert con.execute(f'select {cols} from ice except all select {cols} from pq').fetchall() == [], name
+            assert con.execute(f'select {cols} from pq except all select {cols} from ice').fetchall() == [], name
+            con.unregister('ice')
+            con.execute('drop view pq')
+
+    out = tmp_path / 'maintenance.json'
+    subprocess.run([sys.executable, '-m', 'wikistream.lake', 'maintain', '--warehouse', str(warehouse),
+                    '--out', str(out)], check=True, timeout=600)
+    import json
+    done = json.loads(out.read_text(encoding='utf-8'))
+    assert done['all_content_unchanged']
+    raw = done['tables']['raw_kafka']
+    assert raw['after']['data_files'] < raw['before']['data_files'] and raw['after']['snapshots'] == 1
