@@ -6,7 +6,7 @@
 
 **Which Wikipedia edits get undone, and how fast? Kafka and Spark join two live Wikimedia streams, edits and the revert tags that arrive later. A batch recheck of the raw Kafka archive proves the streaming answer row for row, and a batch job matches the late reverts the stream cannot: 1,425 of 1,427 (99.9%).**
 
-[**Live monitor**](https://vasilendata.github.io/projects/wiki-reverts/live/) · [Results page](https://vasilendata.github.io/projects/wiki-reverts/) · [Daily run history](docs/live/history.csv) · [Evidence folder](docs/evidence/revert-join-2026-12-27/) · [Join code](src/wikistream/job.py) · [Batch job](src/wikistream/backfill.py) · [Full evidence](docs/DETAILS.md)
+[**Live monitor**](https://vasilendata.github.io/projects/wiki-reverts/live/) · [Results page](https://vasilendata.github.io/projects/wiki-reverts/) · [Daily run history](docs/live/history.csv) · [Evidence folder](docs/evidence/revert-join-2026-12-27/) · [Iceberg run](docs/evidence/iceberg-2027-01-01/) · [Join code](src/wikistream/job.py) · [Batch job](src/wikistream/backfill.py) · [Full evidence](docs/DETAILS.md)
 
 ## Result: live run, 27 December 2026
 
@@ -73,6 +73,33 @@ Wikimedia deprecated `mediawiki.revision-tags-change`, this pipeline's only sour
 - **Daily drift check.** Each daily run asks Wikimedia's schema repository for new versions, deprecations and edits to pinned files, and [history.csv](docs/live/history.csv) records a `schema_breaks` count.
 - 15 contract tests, 50 parity tests and 16 new shared parse cases; a 10-fault mutation check fails at least one test per fault.
 
+## Spark writes Apache Iceberg: live run, 1 January 2027
+
+`--sink iceberg` writes all six tables (raw archive, bronze edits and revert tags, the join, minute aggregates, dead letters) to [Apache Iceberg](https://iceberg.apache.org/) tables, one Iceberg commit per micro-batch. A separate reader, [`wikistream.lake`](src/wikistream/lake.py), opens the tables with pyiceberg, without Spark, and audits what Spark committed ([how it works](docs/ICEBERG.md)).
+
+One local run on the public feed: edits for 30 minutes and revert tags for 60. Spark was killed with SIGKILL 15 minutes in and restarted from its checkpoints.
+
+- Kafka acknowledged **61,523 edit events and 669 revert events**, and the Iceberg archive holds exactly that many, one row per offset.
+- The streaming join matched **128 reverted edits**, the same 128 a batch recheck of the archive finds. The batch job then matched **668 of 669 revert tags (99.9%)**.
+- **No micro-batch committed twice.** Each Iceberg snapshot records its streaming query id and micro-batch id. Across the kill and restart, none of the 1,000 snapshots in the six tables repeats a micro-batch, and no table holds a duplicate key.
+- **Time travel.** The raw archive as it stood at 06:05:01, 14 seconds before the kill, held 39,666 rows; every one is still in the current table.
+- **Maintenance.** Iceberg's own procedures compacted 1,067 small data files into 5 and cut the history from 1,000 snapshots to 6. Each table's content digest is identical before and after.
+- Human edits were reverted within 30 minutes about 13x as often as bot edits (0.61% vs 0.05%); on English Wikipedia the rate was 2.0%.
+
+`python -m wikistream.lake audit --warehouse <lake>` reruns the audit on any Iceberg warehouse the job wrote. Evidence: [iceberg-2027-01-01](docs/evidence/iceberg-2027-01-01/) ([audit](docs/evidence/iceberg-2027-01-01/iceberg_audit.json), [maintenance](docs/evidence/iceberg-2027-01-01/maintenance.json), [notes](docs/evidence/iceberg-2027-01-01/NOTES.md)).
+
+## Catch-up after an outage (1 January 2027)
+
+If the job is down for an hour, how fast does it catch up? [`wikistream.catchup`](src/wikistream/catchup.py) replays the captured hour (62,192 Kafka records) from the earliest offset with fresh checkpoints and times it, on the same machine with Spark in `local[2]` mode:
+
+| Records per micro-batch | Micro-batches | Median time, incl. Spark start-up | Records/s | Times real time |
+|---:|---:|---:|---:|---:|
+| 5,000 | 13 | 36.0 s | 1,728 | 100x |
+| 20,000 | 4 | 25.1 s | 2,478 | 143x |
+| 100,000 | 1 | 20.4 s | 3,049 | 176x |
+
+Three runs at each size. Every run produced the same 128 joined rows as the live run and a complete archive. A replay killed with SIGKILL in its third micro-batch and restarted finished in 44.4 s with the same result ([catchup.json](docs/evidence/iceberg-2027-01-01/catchup.json)).
+
 ## How the join works
 
 1. The producer reads `mediawiki.revision_tags_change.v1` and keeps only events that newly add MediaWiki's `mw-reverted` tag. Each carries the reverted revision's id and save time. Edit events keep their new revision id.
@@ -87,6 +114,9 @@ scripts/start_kafka.sh                                         # local Kafka, ne
 PYTHONPATH=src python -m wikistream.producer --stream edits --seconds 3600 &
 PYTHONPATH=src python -m wikistream.producer --stream reverts --seconds 5400 &
 PYTHONPATH=src python -m wikistream.job --join-reverts           # stop it after the producers finish
+# or write Apache Iceberg tables instead of Parquet, then audit them without Spark:
+# PYTHONPATH=src python -m wikistream.job --join-reverts --sink iceberg --out lake_ice --checkpoint ck_ice
+# PYTHONPATH=src python -m wikistream.lake audit --warehouse lake_ice --out audit.json
 PYTHONPATH=src python -m wikistream.analytics top_wikis
 PYTHONPATH=src python -m wikistream.backfill build docs/evidence/revert-join-2026-12-27   # batch: late reverts via the MediaWiki API
 ```
@@ -97,7 +127,7 @@ One full live run, as the daily workflow runs it: `KAFKA_HOME=/path/to/kafka_2.1
 
 1. **A bounded join plus batch jobs.** A 30-minute window keeps Spark's join state small and catches the fast reverts. A batch recheck is the test: if streaming and batch disagree, the evidence check fails. A separate batch job matches the late reverts instead of widening the window, which would have meant holding days of join state to catch bot cleanups.
 2. **Watermark-bounded deduplication.** The `(wiki, id)` key for edits, `(wiki, rev_id)` for reverts and a 2-minute watermark catch duplicates within retained state and drop older events. Replays after state expires are not covered.
-3. **Independent checkpoints, committed reads.** Each sink resumes from its own checkpoint, and DuckDB reads only files listed in Spark's commit metadata. Outputs are not committed atomically across sinks.
+3. **Independent checkpoints, committed reads.** Each sink resumes from its own checkpoint. With Parquet, DuckDB reads only files listed in Spark's commit metadata; with `--sink iceberg`, each micro-batch is one Iceberg commit tagged with its query and micro-batch id, so a restart cannot commit a batch twice and readers see only committed snapshots. Outputs are not committed atomically across tables.
 
 ## Limits
 
@@ -107,11 +137,11 @@ One full live run, as the daily workflow runs it: `KAFKA_HOME=/path/to/kafka_2.1
 - Bronze holds accepted events only: unusable feed events are skipped, malformed messages go to dead letters, and late or duplicate records are dropped. Silver holds closed minute windows only, so `--once` leaves the newest minutes out.
 - Interrupted replay can enqueue a partial prefix and does not reproduce original offsets, order or batch boundaries, so identical silver aggregates are not guaranteed.
 - Terraform passes `fmt` and `validate` in CI but has not been applied to AWS. The job is not deployed on EMR or Glue.
-- Spark writes plain Parquet. Iceberg is a first slice: `wikistream.iceberg_sink` appends event records to one local Iceberg table (SQLite catalog), tested in CI; Spark does not write it yet.
+- The Iceberg tables use a Hadoop catalog on local disk, not a catalog service or object storage, and the daily workflow still writes Parquet. Catch-up times are for one machine with Spark in local mode and say nothing about cluster throughput.
 - An earlier 200-second run (2026-10-31) is described in [full evidence](docs/DETAILS.md); its raw files were not kept, which is why this run commits its evidence.
 
 More: [full evidence](docs/DETAILS.md) · [streaming job](src/wikistream/job.py) · [evidence builder](src/wikistream/revert_report.py) · [batch job](src/wikistream/backfill.py) · [producer](src/wikistream/producer.py)
 
-**Stack:** Python, Kafka, Spark Structured Streaming, Parquet, DuckDB, MediaWiki API, JavaScript (EventSource, Node test runner), pytest, GitHub Actions. Terraform for AWS is validated, not applied.
+**Stack:** Python, Kafka, Spark Structured Streaming, Apache Iceberg, pyiceberg, Parquet, DuckDB, MediaWiki API, JavaScript (EventSource, Node test runner), pytest, GitHub Actions. Terraform for AWS is validated, not applied.
 
 <sub>Built with AI assistance on public Wikimedia data.</sub>
