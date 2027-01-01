@@ -31,6 +31,14 @@ def test_empty_append_creates_table_without_snapshot(tmp_path):
     assert snapshot_count(tmp_path) == 0
 
 
+def test_empty_append_after_data_keeps_snapshot_and_rows(tmp_path):
+    append_events(tmp_path, sample())
+    before = snapshot_count(tmp_path)
+    assert append_events(tmp_path, []) == 0
+    assert snapshot_count(tmp_path) == before == 1
+    assert sorted(r["id"] for r in read_events(tmp_path).to_pylist()) == [1, 2, 3]
+
+
 def test_required_column_rejects_missing_value(tmp_path):
     bad = make(1, "enwiki", BASE)
     bad["event_ts"] = None
