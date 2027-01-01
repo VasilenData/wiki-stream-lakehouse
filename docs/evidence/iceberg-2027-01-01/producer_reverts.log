@@ -1,0 +1,30 @@
+%4|1798782384.803|GETPID|rdkafka#producer-1| [thrd:main]: Failed to acquire idempotence PID from broker 127.0.0.1:9092/1: Broker: Coordinator load in progress: retrying
+2027-01-01 05:50:41,262 stream dropped (Response ended prematurely)
+2027-01-01 05:50:41,263 stream closed; retrying in 1s
+2027-01-01 05:54:12,429 stream dropped (Response ended prematurely)
+2027-01-01 05:54:12,429 stream closed; retrying in 1s
+2027-01-01 05:59:21,310 stream dropped (Response ended prematurely)
+2027-01-01 05:59:21,310 stream closed; retrying in 1s
+2027-01-01 06:03:40,847 stream dropped (Response ended prematurely)
+2027-01-01 06:03:40,847 stream closed; retrying in 1s
+2027-01-01 06:07:37,433 stream dropped (Response ended prematurely)
+2027-01-01 06:07:37,434 stream closed; retrying in 1s
+2027-01-01 06:11:40,630 stream dropped (Response ended prematurely)
+2027-01-01 06:11:40,630 stream closed; retrying in 1s
+2027-01-01 06:15:09,224 stream dropped (Response ended prematurely)
+2027-01-01 06:15:09,224 stream closed; retrying in 1s
+2027-01-01 06:19:23,579 stream dropped (Response ended prematurely)
+2027-01-01 06:19:23,580 stream closed; retrying in 1s
+2027-01-01 06:22:50,130 stream dropped (Response ended prematurely)
+2027-01-01 06:22:50,130 stream closed; retrying in 1s
+2027-01-01 06:25:38,799 stream dropped (Response ended prematurely)
+2027-01-01 06:25:38,799 stream closed; retrying in 1s
+2027-01-01 06:29:30,114 stream dropped (Response ended prematurely)
+2027-01-01 06:29:30,114 stream closed; retrying in 1s
+2027-01-01 06:33:40,056 stream dropped (Response ended prematurely)
+2027-01-01 06:33:40,056 stream closed; retrying in 1s
+2027-01-01 06:37:08,767 stream dropped (Response ended prematurely)
+2027-01-01 06:37:08,767 stream closed; retrying in 1s
+2027-01-01 06:42:00,839 stream dropped (Response ended prematurely)
+2027-01-01 06:42:00,839 stream closed; retrying in 1s
+2027-01-01 06:46:24,414 done reverts acknowledged=669 queued=669 skipped=58503 in 3600s
