@@ -1,0 +1,81 @@
+{
+  "reader": "pyiceberg (no Spark)",
+  "as_of": null,
+  "tables": {
+    "raw_kafka": {
+      "rows": 62192,
+      "distinct_keys": 62192,
+      "duplicate_rows": 0,
+      "snapshots": 1,
+      "data_files": 1,
+      "digest": "7fa92ab45cd290cfc159e1e789097e70",
+      "streaming_commits": 0,
+      "queries": 0,
+      "epochs_committed_twice": [],
+      "other_snapshots": 1
+    },
+    "bronze_events": {
+      "rows": 61520,
+      "distinct_keys": 61520,
+      "duplicate_rows": 0,
+      "snapshots": 1,
+      "data_files": 1,
+      "digest": "0293c1ac7f0cd7f6879142573a94e25d",
+      "streaming_commits": 0,
+      "queries": 0,
+      "epochs_committed_twice": [],
+      "other_snapshots": 1
+    },
+    "bronze_reverts": {
+      "rows": 669,
+      "distinct_keys": 669,
+      "duplicate_rows": 0,
+      "snapshots": 1,
+      "data_files": 1,
+      "digest": "0d0ddd08f58d3fe204d50dfeb3485a27",
+      "streaming_commits": 0,
+      "queries": 0,
+      "epochs_committed_twice": [],
+      "other_snapshots": 1
+    },
+    "reverted_edits": {
+      "rows": 128,
+      "distinct_keys": 128,
+      "duplicate_rows": 0,
+      "snapshots": 1,
+      "data_files": 1,
+      "digest": "797a59d12fd648e9bcf77cb06db5381e",
+      "streaming_commits": 0,
+      "queries": 0,
+      "epochs_committed_twice": [],
+      "other_snapshots": 1
+    },
+    "silver_wiki_minute": {
+      "rows": 1513,
+      "distinct_keys": 1513,
+      "duplicate_rows": 0,
+      "snapshots": 1,
+      "data_files": 1,
+      "digest": "c9421b0ee0be8e9253e1bea15e7f06dc",
+      "streaming_commits": 0,
+      "queries": 0,
+      "epochs_committed_twice": [],
+      "other_snapshots": 1
+    },
+    "dead_letters": {
+      "rows": 0,
+      "distinct_keys": 0,
+      "duplicate_rows": 0,
+      "snapshots": 1,
+      "data_files": 0,
+      "digest": "",
+      "streaming_commits": 1,
+      "queries": 1,
+      "epochs_committed_twice": [],
+      "other_snapshots": 0
+    }
+  },
+  "no_duplicate_rows": true,
+  "no_epoch_committed_twice": true,
+  "history_append_only": true
+}
