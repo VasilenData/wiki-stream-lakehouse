@@ -1,0 +1,20 @@
+{
+  "queued": 669,
+  "acknowledged": 669,
+  "skipped": 58503,
+  "schema": {
+    "checked": 59172,
+    "conforming": 59172,
+    "nonconforming": 0,
+    "unpinned_version": 0,
+    "versions": {
+      "/mediawiki/revision/tags_change/1.0.0": 59172
+    },
+    "examples": []
+  },
+  "stream": "reverts",
+  "topic": "wiki.reverts",
+  "started_at": 1798782384,
+  "ended_at": 1798785984,
+  "seconds": 3600.1
+}
